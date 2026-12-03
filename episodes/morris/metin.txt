@@ -1,0 +1,5 @@
+Bin dokuz yüz seksen sekiz. Yirmi iki yaşında bir öğrenci, internetin ne kadar büyük olduğunu ölçmek için küçük bir program yazdı.
+
+Ama kodda... tek bir hata vardı.
+
+Birkaç saat içinde, internete bağlı her on bilgisayardan biri çöktü.

@@ -1,0 +1,7 @@
+node_modules/
+video/node_modules/
+video/out/
+cikti/
+*.pyc
+__pycache__/
+.env

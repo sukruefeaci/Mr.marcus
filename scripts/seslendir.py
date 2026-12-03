@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""ElevenLabs ile Türkçe belgesel seslendirmesi + kelime zamanlaması.
+
+Kullanım:
+  python3 scripts/seslendir.py episodes/<bolum>/metin.txt episodes/<bolum>/ses \
+      --voice <VOICE_ID> --model eleven_v3
+
+Çıktı: <out>.mp3 ve <out>.json (kelime kelime başlangıç/bitiş süreleri).
+
+Metin dosyasında her paragraf ayrı bir istek olarak üretilir; önceki/sonraki
+paragraf `previous_text`/`next_text` ile verilir ki tonlama kopmasın, akış
+doğal kalsın. Paragraflar arasına kısa bir nefes boşluğu eklenir.
+
+API anahtarı: ELEVENLABS_API_KEY ortam değişkeninden okunur. Bulut oturumunda
+anahtarı ağ proxy'si ekler; o zaman değişken boş kalabilir.
+"""
+import argparse, base64, json, os, subprocess, sys, tempfile, urllib.request
+
+API = "https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_192"
+
+# Belgesel anlatımı için ayarlar: düşük stability = daha canlı, insan gibi
+# tonlama; style biraz açık = dramatik vurgu. eleven_v3 yalnızca
+# 0.0 / 0.5 / 1.0 stability kabul eder.
+SETTINGS = {
+    "eleven_v3": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True},
+    "eleven_multilingual_v2": {"stability": 0.38, "similarity_boost": 0.8, "style": 0.3,
+                               "use_speaker_boost": True, "speed": 0.96},
+}
+
+
+def tts(text, voice, model, prev_text=None, next_text=None):
+    body = {"text": text, "model_id": model, "language_code": "tr",
+            "voice_settings": SETTINGS.get(model, SETTINGS["eleven_multilingual_v2"])}
+    if model != "eleven_v3":  # v3 bu alanları desteklemiyor
+        if prev_text: body["previous_text"] = prev_text
+        if next_text: body["next_text"] = next_text
+    req = urllib.request.Request(API.format(voice=voice), data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json",
+                                          "xi-api-key": os.environ.get("ELEVENLABS_API_KEY", "proxy-injected")})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"ElevenLabs hata {e.code}: {e.read().decode()[:400]}")
+
+
+def words_from_alignment(al, offset):
+    words, cur, start, end = [], "", None, None
+    for ch, s, e in zip(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]):
+        if ch.isspace():
+            if cur: words.append({"w": cur, "s": round(start + offset, 3), "e": round(end + offset, 3)})
+            cur, start = "", None
+            continue
+        if start is None: start = s
+        cur += ch; end = e
+    if cur: words.append({"w": cur, "s": round(start + offset, 3), "e": round(end + offset, 3)})
+    # v3 ses etiketlerini ([serious] gibi) altyazıdan çıkar
+    return [w for w in words if not (w["w"].startswith("[") and w["w"].endswith("]"))]
+
+
+def duration(path):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                          "-of", "csv=p=0", path]).decode())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("metin"); ap.add_argument("out")
+    ap.add_argument("--voice", required=True)
+    ap.add_argument("--model", default="eleven_v3")
+    ap.add_argument("--pause", type=float, default=0.45, help="paragraflar arası sessizlik (sn)")
+    a = ap.parse_args()
+
+    paras = [p.strip() for p in open(a.metin, encoding="utf-8").read().split("\n\n") if p.strip()]
+    tmp = tempfile.mkdtemp()
+    parts, words, t = [], [], 0.0
+    for i, p in enumerate(paras):
+        r = tts(p, a.voice, a.model, " ".join(paras[:i])[-500:] or None, paras[i + 1] if i + 1 < len(paras) else None)
+        f = os.path.join(tmp, f"{i:03d}.mp3")
+        open(f, "wb").write(base64.b64decode(r["audio_base64"]))
+        words += words_from_alignment(r.get("normalized_alignment") or r["alignment"], t)
+        parts.append(f)
+        t += duration(f)
+        if i + 1 < len(paras):
+            sil = os.path.join(tmp, f"{i:03d}_sil.mp3")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                            "-t", str(a.pause), "-b:a", "192k", sil], check=True)
+            parts.append(sil); t += a.pause
+        print(f"  paragraf {i + 1}/{len(paras)} tamam", file=sys.stderr)
+
+    lst = os.path.join(tmp, "list.txt")
+    open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-ar", "44100", "-ac", "1", "-b:a", "192k", a.out + ".mp3"], check=True)
+    json.dump({"duration": duration(a.out + ".mp3"), "words": words}, open(a.out + ".json", "w"),
+              ensure_ascii=False, indent=1)
+    print(f"{a.out}.mp3  ({duration(a.out + '.mp3'):.2f} sn, {len(words)} kelime)")
+
+
+if __name__ == "__main__":
+    main()
