@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition, Still} from 'remotion';
 import {Morris, MORRIS_SURE} from './bolumler/morris/Morris';
+import {KanalBanner, KanalBannerKontrol, KanalFiligran, KanalLogo} from './hesapkitap/Kanal';
 import {Simit, SIMIT_SURE, SimitKapak, SimitShort, SHORTLAR} from './bolumler/simit/Simit';
 
 export const Root: React.FC = () => (
@@ -22,5 +23,11 @@ export const Root: React.FC = () => (
       />
     ))}
     <Still id="SimitKapak" component={SimitKapak} width={1280} height={720} />
+
+    {/* Kanal kimliği */}
+    <Still id="KanalLogo" component={KanalLogo} width={800} height={800} />
+    <Still id="KanalBanner" component={KanalBanner} width={2560} height={1440} />
+    <Still id="KanalBannerKontrol" component={KanalBannerKontrol} width={2560} height={1440} />
+    <Still id="KanalFiligran" component={KanalFiligran} width={150} height={150} />
   </>
 );

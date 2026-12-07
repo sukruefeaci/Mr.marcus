@@ -118,16 +118,25 @@ export const Zemin: React.FC = () => {
 
 /* ------------------------------------------------------------ logo */
 export const LogoIkon: React.FC<{boyut?: number; t?: number}> = ({boyut = 64, t = 99}) => {
-  // Yükselen üç çubuk + eşittir: "hesap" ve "sonuç"
-  const h = [0.42, 0.66, 0.9];
+  // Yükselen üç çubuk + en uzununun üstünde ₺ madeni parası: "hesap" ve "büyüyen para".
+  // (Yalnız çubuklar küçük boyutta telefon sinyal ikonuna benziyordu.)
+  const h = [0.3, 0.5, 0.72];
+  const para = interpolate(t, [0.35, 0.65], [0, 1], {...cl, easing: Easing.out(Easing.back(2.2))});
   return (
     <svg width={boyut} height={boyut} viewBox="0 0 100 100">
       <rect x="0" y="0" width="100" height="100" rx="22" fill={R.altin} />
       {h.map((v, i) => {
         const g = interpolate(t, [0.1 * i, 0.1 * i + 0.35], [0, 1], {...cl, easing: Easing.out(Easing.back(2))});
-        const yuk = 62 * v * g;
-        return <rect key={i} x={20 + i * 22} y={82 - yuk} width={15} height={yuk} rx={4} fill={R.zemin} />;
+        const yuk = 66 * v * g;
+        return <rect key={i} x={17 + i * 24} y={84 - yuk} width={17} height={yuk} rx={4} fill={R.zemin} />;
       })}
+      <g transform={`translate(73.5 23) scale(${para})`}>
+        <circle r="14" fill={R.zemin} />
+        <circle r="10.5" fill="none" stroke={R.altin} strokeWidth="1.6" />
+        <text y="5.6" textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize="15.5" fill={R.altin}>
+          ₺
+        </text>
+      </g>
     </svg>
   );
 };
