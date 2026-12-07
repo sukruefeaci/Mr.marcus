@@ -5,7 +5,7 @@ import {Sfx, useSahne} from './temel';
 
 /* ============================================================ SİMİT ÇİZİMİ */
 /** Düz (flat) simit: burgulu halka, pekmez parlaklığı, deterministik susamlar. */
-export const SimitCizim: React.FC<{boyut?: number; donme?: number; bayat?: boolean; seed?: string}> = ({boyut = 420, donme = 0, bayat = false, seed = 's'}) => {
+export const SimitCizim: React.FC<{boyut?: number; donme?: number; bayat?: boolean; seed?: string; golge?: boolean}> = ({boyut = 420, donme = 0, bayat = false, seed = 's', golge = true}) => {
   const susamlar = useMemo(() => {
     const out: {x: number; y: number; a: number}[] = [];
     for (let i = 0; i < 150; i++) {
@@ -31,7 +31,7 @@ export const SimitCizim: React.FC<{boyut?: number; donme?: number; bayat?: boole
           <circle cx="100" cy="100" r="27" fill="black" />
         </mask>
       </defs>
-      <ellipse cx="104" cy="112" rx="78" ry="74" fill="rgba(0,0,0,0.28)" />
+      {golge && <ellipse cx="104" cy="112" rx="78" ry="74" fill="rgba(0,0,0,0.28)" />}
       <circle cx="100" cy="100" r="70" fill={`url(#sg${seed})`} mask={`url(#sm${seed})`} />
       {/* burgu çizgileri */}
       {Array.from({length: 18}).map((_, i) => {

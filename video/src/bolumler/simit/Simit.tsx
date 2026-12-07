@@ -2,9 +2,8 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import ses from '../../../public/simit/ses.json';
 import {BitisEkrani, Bolum, ShortKanca} from '../../hesapkitap/Bolum';
-import {SimitCizim} from '../../hesapkitap/grafikler';
 import {F, R} from '../../hesapkitap/tema';
-import {Logo, SeriRozet} from '../../hesapkitap/temel';
+import {Logo} from '../../hesapkitap/temel';
 import {SesVerisi, zamanla} from '../../hesapkitap/zaman';
 import {SAHNELER} from './sahneler';
 
@@ -62,24 +61,4 @@ export const SimitShort: React.FC<{no: number}> = ({no}) => {
   );
 };
 
-/* ------------------------------------------------------------ kapak (thumbnail) */
-export const SimitKapak: React.FC = () => (
-  <AbsoluteFill style={{background: `radial-gradient(ellipse at 30% 50%, ${R.zemin2} 0%, ${R.zemin} 55%, ${R.zeminKoyu} 100%)`}}>
-    <AbsoluteFill style={{backgroundImage: 'radial-gradient(rgba(255,255,255,0.08) 2px, transparent 2.2px)', backgroundSize: '40px 40px'}} />
-    <div style={{position: 'absolute', left: -60, top: 70}}>
-      <SimitCizim boyut={640} donme={-12} seed="kapak" />
-    </div>
-    <div style={{position: 'absolute', right: 60, top: 60, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14}}>
-      <SeriRozet seri={SERI} />
-      <div style={{fontFamily: F.metin, fontWeight: 700, fontSize: 250, color: R.altin, lineHeight: 0.95, letterSpacing: -8, textShadow: '0 10px 0 rgba(0,0,0,0.35)'}}>30₺</div>
-      <div style={{fontFamily: F.baslik, fontWeight: 600, fontSize: 92, color: R.beyaz, lineHeight: 1, textAlign: 'right'}}>
-        SADECE <span style={{background: R.kirmizi, padding: '0 16px', borderRadius: 12}}>2₺</span>
-        <br />
-        UN?!
-      </div>
-    </div>
-    <div style={{position: 'absolute', left: 40, bottom: 34}}>
-      <Logo boyut={40} />
-    </div>
-  </AbsoluteFill>
-);
+export {SimitKapak} from './Kapak';
