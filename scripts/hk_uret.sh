@@ -32,4 +32,9 @@ while npx remotion compositions src/index.ts --quiet $BR 2>/dev/null | tr ' ' '\
   i=$((i+1))
 done
 npx remotion still src/index.ts "${KOMP}Kapak" "../cikti/${BOLUM}_kapak.png" $BR
+cd ..
+# YouTube −14 LUFS'e normalize eder (daha sessiz yüklenen videoyu yükseltmez): görüntüye dokunmadan sesi ayarla
+for f in cikti/${BOLUM}.mp4 cikti/${BOLUM}_short*.mp4; do
+  ffmpeg -v error -y -i "$f" -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 320k "${f%.mp4}.tmp.mp4" && mv "${f%.mp4}.tmp.mp4" "$f"
+done
 echo "✔ cikti/$BOLUM.mp4, $((i-1)) Short, kapak"
