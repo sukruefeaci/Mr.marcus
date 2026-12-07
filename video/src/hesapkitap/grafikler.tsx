@@ -50,7 +50,7 @@ export const SimitCizim: React.FC<{boyut?: number; donme?: number; bayat?: boole
 };
 
 /* ============================================================ İKONLAR (düz, tek renk + vurgu) */
-export type IkonAd = 'bugday' | 'susam' | 'pekmez' | 'alev' | 'usta' | 'bina' | 'tezgah' | 'saat' | 'dolar' | 'burger' | 'ev' | 'soru' | 'kalem' | 'konser';
+export type IkonAd = 'bugday' | 'susam' | 'pekmez' | 'alev' | 'usta' | 'bina' | 'tezgah' | 'saat' | 'dolar' | 'burger' | 'ev' | 'soru' | 'kalem' | 'konser' | 'devlet' | 'telefon' | 'sahne' | 'hoparlor' | 'megafon' | 'mikrofon' | 'canta' | 'kisi' | 'oyun' | 'kalkan';
 
 export const Ikon: React.FC<{ad: IkonAd; boyut?: number; renk?: string}> = ({ad, boyut = 120, renk = R.altin}) => {
   const k = R.zemin;
@@ -164,6 +164,93 @@ export const Ikon: React.FC<{ad: IkonAd; boyut?: number; renk?: string}> = ({ad,
         <path d="M30 62 L30 38 L48 34 L48 56" stroke={k} strokeWidth="4" fill="none" />
         <circle cx="26" cy="62" r="5" fill={k} />
         <circle cx="44" cy="58" r="5" fill={k} />
+      </g>
+    ),
+    devlet: (
+      <g>
+        <path d="M10 34 L50 12 L90 34 Z" fill={renk} />
+        <rect x="14" y="36" width="72" height="7" rx="2" fill={renk} />
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x={20 + i * 17} y="46" width="9" height="32" rx="2" fill={renk} />
+        ))}
+        <rect x="10" y="80" width="80" height="9" rx="2" fill={renk} />
+      </g>
+    ),
+    telefon: (
+      <g>
+        <rect x="28" y="8" width="44" height="84" rx="9" fill={renk} />
+        <rect x="33" y="18" width="34" height="58" rx="3" fill={k} opacity="0.55" />
+        <rect x="37" y="56" width="26" height="12" rx="4" fill={renk} />
+        <circle cx="50" cy="84" r="3.5" fill={k} opacity="0.6" />
+      </g>
+    ),
+    sahne: (
+      <g>
+        <path d="M22 14 L10 60 L36 60 Z" fill={renk} opacity="0.35" />
+        <path d="M78 14 L64 60 L90 60 Z" fill={renk} opacity="0.35" />
+        <rect x="16" y="8" width="12" height="9" rx="2" fill={renk} />
+        <rect x="72" y="8" width="12" height="9" rx="2" fill={renk} />
+        <rect x="6" y="62" width="88" height="12" rx="3" fill={renk} />
+        <rect x="12" y="74" width="76" height="16" fill={renk} opacity="0.7" />
+        <circle cx="50" cy="44" r="7" fill={renk} />
+        <path d="M40 62 C 40 52 60 52 60 62 Z" fill={renk} />
+      </g>
+    ),
+    hoparlor: (
+      <g>
+        <rect x="22" y="8" width="56" height="84" rx="8" fill={renk} />
+        <circle cx="50" cy="30" r="10" fill={k} opacity="0.55" />
+        <circle cx="50" cy="64" r="18" fill={k} opacity="0.55" />
+        <circle cx="50" cy="64" r="7" fill={renk} />
+      </g>
+    ),
+    megafon: (
+      <g>
+        <path d="M18 40 L62 18 L62 82 L18 60 Z" fill={renk} />
+        <rect x="8" y="38" width="14" height="24" rx="4" fill={renk} />
+        <path d="M30 60 L36 84 L46 84 L42 64 Z" fill={renk} opacity="0.75" />
+        <path d="M72 36 Q 82 50 72 64" stroke={renk} strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M80 28 Q 96 50 80 72" stroke={renk} strokeWidth="5" fill="none" strokeLinecap="round" />
+      </g>
+    ),
+    mikrofon: (
+      <g>
+        <rect x="36" y="8" width="28" height="46" rx="14" fill={renk} />
+        <path d="M26 44 C 26 72 74 72 74 44" stroke={renk} strokeWidth="6" fill="none" strokeLinecap="round" />
+        <line x1="50" y1="68" x2="50" y2="86" stroke={renk} strokeWidth="6" />
+        <rect x="32" y="84" width="36" height="7" rx="3" fill={renk} />
+        {[0, 1, 2].map((i) => (
+          <line key={i} x1="40" x2="60" y1={20 + i * 9} y2={20 + i * 9} stroke={k} strokeWidth="3" opacity="0.5" />
+        ))}
+      </g>
+    ),
+    canta: (
+      <g>
+        <rect x="36" y="16" width="28" height="16" rx="5" fill="none" stroke={renk} strokeWidth="6" />
+        <rect x="10" y="30" width="80" height="56" rx="8" fill={renk} />
+        <rect x="10" y="50" width="80" height="5" fill={k} opacity="0.45" />
+        <rect x="44" y="46" width="12" height="14" rx="2" fill={k} opacity="0.6" />
+      </g>
+    ),
+    kisi: (
+      <g>
+        <circle cx="50" cy="30" r="18" fill={renk} />
+        <path d="M16 92 C 16 58 84 58 84 92 Z" fill={renk} />
+      </g>
+    ),
+    oyun: (
+      <g>
+        <path d="M24 30 L76 30 C 92 30 96 52 92 70 C 89 84 76 84 68 72 L62 64 L38 64 L32 72 C 24 84 11 84 8 70 C 4 52 8 30 24 30 Z" fill={renk} />
+        <rect x="22" y="44" width="16" height="5" rx="2" fill={k} />
+        <rect x="27.5" y="38.5" width="5" height="16" rx="2" fill={k} />
+        <circle cx="68" cy="42" r="4.5" fill={k} />
+        <circle cx="76" cy="51" r="4.5" fill={k} />
+      </g>
+    ),
+    kalkan: (
+      <g>
+        <path d="M50 8 L84 20 L84 46 C 84 70 68 86 50 94 C 32 86 16 70 16 46 L16 20 Z" fill={renk} />
+        <path d="M34 50 L46 62 L68 38" stroke={k} strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     ),
   };

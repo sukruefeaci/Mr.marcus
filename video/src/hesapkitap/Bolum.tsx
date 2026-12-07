@@ -8,6 +8,10 @@ import {interpolate} from 'remotion';
 
 const sesSonuHesap = (z: Zaman) => z.parcalar[z.parcalar.length - 1].son;
 
+/** Paragraf sesi kesilirken bırakılan pay (kare): 2 kare önce, 4 kare sonra. */
+const ON = 2;
+const ARKA = 4;
+
 export type SahneHaritasi = Record<number, React.FC>;
 
 /**
@@ -34,6 +38,8 @@ export const Bolum: React.FC<{
     return Math.min(o, 1 - interpolate(t, [p.bas - 0.3, p.bas, p.son - 0.3, p.son], [0, 1, 1, 0], cl));
   }, t < sesSonuHesap(zaman) ? 1 : 0);
   const sesSonu = zaman.parcalar[zaman.parcalar.length - 1].son;
+  // dosyanın başındaki paragrafta önden pay alınamaz (öncesinde ses yok)
+  const on = (p: Zaman['parcalar'][number]) => Math.min(ON, kare(p.kaynakBas), kare(p.sesBas));
   return (
     <AbsoluteFill style={{background: R.zemin}}>
       <Zemin />
@@ -49,8 +55,10 @@ export const Bolum: React.FC<{
                 </SahneKabugu>
               </SahneSaglayici>
             </Sequence>
-            <Sequence from={kare(p.sesBas)} durationInFrames={kare(p.son) - kare(p.sesBas) + 1} name={`ses p${p.p}`} layout="none">
-              <Audio src={staticFile(sesDosyasi)} trimBefore={kare(p.kaynakBas)} trimAfter={kare(p.kaynakSon) + 1} />
+            {/* Ses paragrafı kenarlarda pay bırakılarak kesilir (önce ÖN, sonra ARKA kare): ilk/son kelime asla kırpılmaz.
+                Paylar paragraf arasındaki sessizliğin içinde kalır, komşu paragrafla çakışmaz. */}
+            <Sequence from={kare(p.sesBas) - on(p)} durationInFrames={kare(p.son) - kare(p.sesBas) + on(p) + ARKA} name={`ses p${p.p}`} layout="none">
+              <Audio src={staticFile(sesDosyasi)} trimBefore={kare(p.kaynakBas) - on(p)} trimAfter={kare(p.kaynakSon) + ARKA} />
             </Sequence>
           </React.Fragment>
         );

@@ -78,6 +78,14 @@ def words_from_alignment(al, offset):
     return [w for w in words if not (w["w"].startswith("[") and w["w"].endswith("]"))]
 
 
+SR = 44100
+
+
+def pcm_coz(path):
+    """MP3'ü 44.1 kHz mono 16-bit ham PCM'e çözer."""
+    return subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ar", str(SR), "-ac", "1", "-"])
+
+
 def duration(path):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                           "-of", "csv=p=0", path]).decode())
@@ -117,26 +125,30 @@ def main():
             zincir.append(r["request_id"])
         f = os.path.join(tmp, f"{i:03d}.mp3")
         open(f, "wb").write(base64.b64decode(r["audio_base64"]))
+        # Süreyi MP3 başlığından değil, çözülmüş örnek sayısından al: MP3 parçalarının
+        # ffprobe süreleri her paragrafta birkaç ms sapıyor ve 28 paragrafta ~1 sn'ye
+        # birikip videoda kelime yutulmasına yol açıyordu. PCM ile birleştirme birebir.
+        pcm = pcm_coz(f)
+        sure = len(pcm) / 2 / SR
         pw = words_from_alignment(r.get("normalized_alignment") or r["alignment"], t)
         for w in pw: w["p"] = i
         words += pw
-        parts.append(f)
-        spans.append({"s": round(t, 3), "e": round(t + duration(f), 3)})
-        t += duration(f)
+        parts.append(pcm)
+        spans.append({"s": round(t, 4), "e": round(t + sure, 4)})
+        t += sure
         if i + 1 < len(paras):
-            sil = os.path.join(tmp, f"{i:03d}_sil.mp3")
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
-                            "-t", str(a.pause), "-b:a", "192k", sil], check=True)
-            parts.append(sil); t += a.pause
+            parts.append(b"\x00\x00" * int(round(a.pause * SR)))
+            t = round(t * SR + int(round(a.pause * SR))) / SR
         print(f"  paragraf {i + 1}/{len(paras)} tamam", file=sys.stderr)
 
-    lst = os.path.join(tmp, "list.txt")
-    open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-ar", "44100", "-ac", "1", "-b:a", "192k", a.out + ".mp3"], check=True)
-    json.dump({"duration": duration(a.out + ".mp3"), "words": words, "paragraflar": spans}, open(a.out + ".json", "w"),
+    ham = os.path.join(tmp, "hepsi.raw")
+    open(ham, "wb").write(b"".join(parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", ham,
+                    "-b:a", "192k", a.out + ".mp3"], check=True)
+    toplam = len(b"".join(parts)) / 2 / SR
+    json.dump({"duration": round(toplam, 4), "words": words, "paragraflar": spans}, open(a.out + ".json", "w"),
               ensure_ascii=False, indent=1)
-    print(f"{a.out}.mp3  ({duration(a.out + '.mp3'):.2f} sn, {len(words)} kelime)")
+    print(f"{a.out}.mp3  ({toplam:.2f} sn, {len(words)} kelime; ölçülen {duration(a.out + '.mp3'):.2f} sn)")
 
 
 if __name__ == "__main__":
