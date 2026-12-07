@@ -6,8 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BOLUM=$1; KOMP=$2
-VOICE=${3:-nPczCjzI2devNBz1zQrb}   # Brian
-MODEL=${4:-eleven_v3}
+VOICE=${3:-rSuyucEH95GpZEfLV0AM}   # Can Seçkin (ana dili Türkçe, sohbet tonu)
+MODEL=${4:-eleven_multilingual_v2}  # bağlam + istek zincirleme destekli
 # Bulut oturumunda Remotion'un kendi Chrome indirmesi engelli olabilir: yereldeki tarayıcıyı kullan
 if [ -z "${REMOTION_CHROME:-}" ] && [ -x /opt/pw-browsers/chromium_headless_shell ]; then
   export REMOTION_CHROME=/opt/pw-browsers/chromium_headless_shell
@@ -15,7 +15,7 @@ fi
 BR=${REMOTION_CHROME:+--browser-executable=$REMOTION_CHROME}
 
 echo "▸ 1/4 Seslendirme ($MODEL) — değişmeyen paragraflar önbellekten gelir"
-python3 scripts/seslendir.py "episodes/$BOLUM/metin.txt" "video/public/$BOLUM/ses" --voice "$VOICE" --model "$MODEL" --pause 0.55
+python3 scripts/seslendir.py "episodes/$BOLUM/metin.txt" "video/public/$BOLUM/ses" --voice "$VOICE" --model "$MODEL" --pause 0.3
 
 echo "▸ 2/4 Kanal müziği + efektler"
 [ -f video/public/hk/muzik.wav ] || python3 scripts/hk_ses_uret.py video/public/hk

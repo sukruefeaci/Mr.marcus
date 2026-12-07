@@ -17,7 +17,7 @@ const BITIS = 20; // YouTube bitiş ekranı (5–20 sn)
 const UZUN = zamanla(
   SES,
   SES.paragraflar.map((_, i) => i),
-  {bosluk: 0.55, ekBosluk: {1: 0.9, 5: 1.6, 8: 1.6, 12: 1.6, 15: 0.8, 20: 1.0, 23: 1.2, 25: 0.8}, son: BITIS},
+  {bosluk: 0.3, ekBosluk: {1: 0.7, 5: 1.2, 8: 1.2, 12: 1.2, 15: 0.5, 20: 0.6, 23: 0.9, 25: 0.5}, son: BITIS},
 );
 export const SIMIT_SURE = UZUN.toplam;
 
@@ -45,7 +45,7 @@ export const SHORTLAR = [
   {id: 'SimitShort1', sira: [0, 6, 7, 25], kanca: null},
   {id: 'SimitShort2', sira: [14, 15, 16], kanca: 'SİMİTÇİ GÜNDE NE KAZANIR?'},
   {id: 'SimitShort3', sira: [20, 21, 22], kanca: null}, // sahnenin kendi başlığı var
-].map((s) => ({...s, zaman: zamanla(SES, s.sira, {bosluk: 0.35, son: 1.4})}));
+].map((s) => ({...s, zaman: zamanla(SES, s.sira, {bosluk: 0.25, son: 1.4})}));
 
 export const SimitShort: React.FC<{no: number}> = ({no}) => {
   const s = SHORTLAR[no];

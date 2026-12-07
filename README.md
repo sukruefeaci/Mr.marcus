@@ -30,7 +30,10 @@ scripts/uret.sh morris Morris        # → cikti/morris.mp4
 
 ## Seslendirme ayarları
 
-- Varsayılan ses: **Brian** (`nPczCjzI2devNBz1zQrb`), model **eleven_v3** — Türkçede en akıcı, en az robotik sonuç.
+- Belgesel (Morris) sesi: **Brian** (`nPczCjzI2devNBz1zQrb`), model **eleven_v3**.
+- Hesap Kitap sesi: **Can Seçkin** (`rSuyucEH95GpZEfLV0AM`, ana dili Türkçe), model **eleven_multilingual_v2**,
+  hız 1.12. İngilizce sesler Türkçeyi yabancı aksanla ve robotik okuyor; Türkçe için yerli ses seçin.
+  Paragraflar önceki paragrafların `request-id`'leriyle zincirlenir; tonlama paragraflar arasında kopmaz.
 - Doğal akış için: sayıları yazıyla yaz ("bin dokuz yüz seksen sekiz"), dramatik duraklama için `...` kullan,
   paragrafları kısa tut. Paragraflar arasına otomatik nefes boşluğu eklenir.
 - Başka ses: `scripts/uret.sh morris Morris <VOICE_ID> eleven_v3`

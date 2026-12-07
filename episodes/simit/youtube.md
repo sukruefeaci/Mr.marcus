@@ -1,6 +1,6 @@
 # Neden Bu Fiyat? · Simit — YouTube metinleri
 
-## Uzun video (8:08)
+## Uzun video (6:22)
 
 **Başlık (seçenekler)**
 1. 30 Liralık Simidin Sadece 2 Lirası Un. Kalanı Nereye Gidiyor?
@@ -13,14 +13,14 @@ Otuz liralık simidin sadece iki lirası undan geliyor. Peki kalan yirmi sekiz l
 Bu bölümde simidin faturasını kuruş kuruş açıyoruz: malzeme, fırın, tezgâh ve kimsenin konuşmadığı gizli kalem.
 
 00:00 Otuz liranın sadece ikisi un
-01:10 1. Durak: Malzeme (un, susam, pekmez)
-02:00 2. Durak: Fırın (enerji, usta, kira)
-03:07 3. Durak: Tezgâh (yüzde 50 mi, yüzde 33 mü?)
-03:56 Gizli kalem: satılmayan simit
-05:09 Evde yapsan? Fırsat maliyeti
-05:32 Zam neden hep bir anda gelir? (menü maliyeti)
-06:17 Ters köşe: suçlu gerçekten un mu?
-07:00 Özet: 30 lira kime gidiyor?
+00:55 1. Durak: Malzeme (un, susam, pekmez)
+01:34 2. Durak: Fırın (enerji, usta, kira)
+02:27 3. Durak: Tezgâh (yüzde 50 mi, yüzde 33 mü?)
+03:04 Gizli kalem: satılmayan simit
+03:59 Evde yapsan? Fırsat maliyeti
+04:17 Zam neden hep bir anda gelir? (menü maliyeti)
+04:52 Ters köşe: suçlu gerçekten un mu?
+05:27 Özet: 30 lira kime gidiyor?
 
 Not: Rakamlar sektör haberlerinden derlenmiş, yuvarlanmış bir örnek hesaptır; fırından fırına değişir.
 Fiyat: İstanbul'da simit Eylül 2026'da 25 TL'den 30 TL'ye çıktı.
@@ -35,7 +35,7 @@ Sıradaki bölüm: Konser bileti neden bu kadar pahalı?
 simit fiyatı, simit kaç lira, simit maliyeti, simit zammı, enflasyon, ekonomi anlatımı, menü maliyeti,
 fırsat maliyeti, kâr marjı, esnaf ekonomisi, hesap kitap, neden bu fiyat
 
-**Bitiş ekranı (7:48 – 8:08):** Solda "Sıradaki video" kutusunun üstüne video/oynatma listesi öğesi,
+**Bitiş ekranı (6:02 – 6:22):** Solda "Sıradaki video" kutusunun üstüne video/oynatma listesi öğesi,
 sağda logo dairesinin üstüne "Abone ol" öğesi.
 
 **Kapak:** `cikti/simit_kapak.png` (1280×720)
@@ -44,9 +44,9 @@ sağda logo dairesinin üstüne "Abone ol" öğesi.
 
 | Dosya | Süre | Başlık | Kanca |
 |---|---|---|---|
-| `simit_short1.mp4` | ~60 sn | 30 Liralık Simidin Sadece 2 Lirası Un?! #shorts | Fiyat dökümü, susam sürprizi |
-| `simit_short2.mp4` | ~48 sn | Simitçinin Gizli Düşmanı: Satılmayan Simit #shorts | 1 satılmayan = 2 simidin kârı |
-| `simit_short3.mp4` | ~44 sn | Zam Neden Hep 5 Lira Gelir? #shorts | Menü maliyeti, merdiven grafiği |
+| `simit_short1.mp4` | ~47 sn | 30 Liralık Simidin Sadece 2 Lirası Un?! #shorts | Fiyat dökümü, susam sürprizi |
+| `simit_short2.mp4` | ~38 sn | Simitçinin Gizli Düşmanı: Satılmayan Simit #shorts | 1 satılmayan = 2 simidin kârı |
+| `simit_short3.mp4` | ~35 sn | Zam Neden Hep 5 Lira Gelir? #shorts | Menü maliyeti, merdiven grafiği |
 
 Shorts açıklaması: `Tam hesap kanalda: "Neden Bu Fiyat? · Simit" #simit #ekonomi #shorts`
 
