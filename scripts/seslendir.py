@@ -5,7 +5,9 @@ Kullanım:
   python3 scripts/seslendir.py episodes/<bolum>/metin.txt episodes/<bolum>/ses \
       --voice <VOICE_ID> --model eleven_v3
 
-Çıktı: <out>.mp3 ve <out>.json (kelime kelime başlangıç/bitiş süreleri).
+Çıktı: <out>.mp3 ve <out>.json (kelime kelime başlangıç/bitiş süreleri; her
+kelimede paragraf numarası "p", ayrıca "paragraflar" listesinde her paragrafın
+başlangıç/bitişi — sahneler bu zamanlara otomatik oturur).
 
 Metin dosyasında her paragraf ayrı bir istek olarak üretilir; önceki/sonraki
 paragraf `previous_text`/`next_text` ile verilir ki tonlama kopmasın, akış
@@ -14,7 +16,7 @@ doğal kalsın. Paragraflar arasına kısa bir nefes boşluğu eklenir.
 API anahtarı: ELEVENLABS_API_KEY ortam değişkeninden okunur. Bulut oturumunda
 anahtarı ağ proxy'si ekler; o zaman değişken boş kalabilir.
 """
-import argparse, base64, json, os, subprocess, sys, tempfile, urllib.request
+import argparse, base64, hashlib, json, os, subprocess, sys, tempfile, urllib.request
 
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_192"
 
@@ -69,17 +71,36 @@ def main():
     ap.add_argument("--voice", required=True)
     ap.add_argument("--model", default="eleven_v3")
     ap.add_argument("--pause", type=float, default=0.45, help="paragraflar arası sessizlik (sn)")
+    ap.add_argument("--onbellek", help="paragraf sesleri önbelleği (varsayılan: metnin yanında .ses_onbellek/)")
     a = ap.parse_args()
 
     paras = [p.strip() for p in open(a.metin, encoding="utf-8").read().split("\n\n") if p.strip()]
     tmp = tempfile.mkdtemp()
-    parts, words, t = [], [], 0.0
+    onbellek = a.onbellek or os.path.join(os.path.dirname(os.path.abspath(a.metin)), ".ses_onbellek")
+    os.makedirs(onbellek, exist_ok=True)
+    parts, words, spans, t = [], [], [], 0.0
     for i, p in enumerate(paras):
-        r = tts(p, a.voice, a.model, " ".join(paras[:i])[-500:] or None, paras[i + 1] if i + 1 < len(paras) else None)
+        onceki = " ".join(paras[:i])[-500:] or None
+        sonraki = paras[i + 1] if i + 1 < len(paras) else None
+        # Aynı paragraf (ve aynı ses ayarları) daha önce üretildiyse yeniden para harcama:
+        # metinde tek cümle değişince yalnızca o paragraf yeniden seslendirilir.
+        anahtar = [p, a.voice, a.model, SETTINGS.get(a.model)]
+        if a.model != "eleven_v3":
+            anahtar += [onceki, sonraki]
+        h = hashlib.sha1(json.dumps(anahtar, ensure_ascii=False).encode()).hexdigest()[:16]
+        kayit = os.path.join(onbellek, h + ".json")
+        if os.path.exists(kayit):
+            r = json.load(open(kayit))
+        else:
+            r = tts(p, a.voice, a.model, onceki, sonraki)
+            json.dump(r, open(kayit, "w"))
         f = os.path.join(tmp, f"{i:03d}.mp3")
         open(f, "wb").write(base64.b64decode(r["audio_base64"]))
-        words += words_from_alignment(r.get("normalized_alignment") or r["alignment"], t)
+        pw = words_from_alignment(r.get("normalized_alignment") or r["alignment"], t)
+        for w in pw: w["p"] = i
+        words += pw
         parts.append(f)
+        spans.append({"s": round(t, 3), "e": round(t + duration(f), 3)})
         t += duration(f)
         if i + 1 < len(paras):
             sil = os.path.join(tmp, f"{i:03d}_sil.mp3")
@@ -92,7 +113,7 @@ def main():
     open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
                     "-ar", "44100", "-ac", "1", "-b:a", "192k", a.out + ".mp3"], check=True)
-    json.dump({"duration": duration(a.out + ".mp3"), "words": words}, open(a.out + ".json", "w"),
+    json.dump({"duration": duration(a.out + ".mp3"), "words": words, "paragraflar": spans}, open(a.out + ".json", "w"),
               ensure_ascii=False, indent=1)
     print(f"{a.out}.mp3  ({duration(a.out + '.mp3'):.2f} sn, {len(words)} kelime)")
 

@@ -41,3 +41,41 @@ scripts/uret.sh morris Morris        # → cikti/morris.mp4
 2. `video/public/<yeni>/cues.json` içinde sahne ve efekt zamanlarını ver (seslendirmeden sonra `ses.json`'daki kelime zamanlarına bak).
 3. `video/src/bolumler/<yeni>/` altında sahneleri oluştur, `video/src/Root.tsx`'e `<Composition>` ekle.
 4. `scripts/uret.sh <yeni> <KompozisyonId>`
+
+---
+
+# Hesap Kitap — ekonomi kanalı hattı
+
+Yüzsüz, düz (flat) 2D motion-graphics ekonomi videoları. Görsellerin tamamı kodla üretilir
+(lacivert zemin · altın = kazanç · kırmızı = maliyet/kayıp · beyaz metin).
+
+```bash
+scripts/hk_uret.sh simit Simit
+# → cikti/simit.mp4 (16:9, ~8 dk) + cikti/simit_short1..3.mp4 (9:16) + cikti/simit_kapak.png
+```
+
+| Yer | Ne |
+|---|---|
+| `episodes/<bolum>/metin.txt` | Anlatım. **Her paragraf bir sahnedir.** |
+| `episodes/<bolum>/youtube.md` | Başlık, açıklama, bölümler (chapters), etiketler, Shorts listesi |
+| `video/src/hesapkitap/` | Kanalın ortak motoru: tema/palet, zaman eşleme, sayaç, bar/halka/şerit grafik, canlı hesap satırı, simit çizimi, ikonlar, altyazı, açılış, durak kartı, bitiş ekranı |
+| `video/src/bolumler/<bolum>/sahneler.tsx` | Bölümün sahneleri: paragraf no → React bileşeni |
+| `video/public/hk/` | Kanal müziği (lo-fi döngü) ve efektler — `scripts/hk_ses_uret.py` |
+
+**Sahneler sese kendiliğinden oturur.** `seslendir.py` her kelimenin hangi paragrafta olduğunu ve paragraf
+sürelerini `ses.json`'a yazar. Sahne içinde `k('susam')` o kelimenin söylendiği saniyeyi verir:
+
+```tsx
+<Sayac at={k('beş buçuk')} ile={5.5} ondalik={1} />          // "beş buçuk" denince sayaç akar
+<BarGrafik barlar={[{ad: 'Susam', deger: 3, at: k('üç')}]} />  // bar o kelimede büyür
+```
+
+Metni değiştirip yeniden seslendirince zamanlama kendiliğinden güncellenir. Sesler paragraf
+paragraf önbelleğe alınır (`episodes/<bolum>/.ses_onbellek/`): yalnızca değişen paragraf için kredi harcanır.
+
+**Shorts** aynı sahnelerden oluşur. `Simit.tsx` içindeki `SHORTLAR` listesinde paragraf numaralarını seçin;
+sahneler 9:16'da kendini dikey dizer, altyazı büyük harfe ve Shorts arayüzünün dışına geçer.
+
+**Yeni bölüm:** `episodes/<yeni>/metin.txt` → `bolumler/<yeni>/sahneler.tsx` (hazır bileşenlerle) →
+`Root.tsx`'e kompozisyonlar → `scripts/hk_uret.sh <yeni> <Komp>`.
+Hızlı kontrol için tek tek kare: `cd video && node onizleme.mjs <Komp> <klasör> <sn> <sn> …`

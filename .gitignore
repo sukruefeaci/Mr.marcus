@@ -5,3 +5,4 @@ cikti/
 *.pyc
 __pycache__/
 .env
+.ses_onbellek/
