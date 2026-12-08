@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeni Yılımız 2027</title>
+<meta name="claude:search" content="Sevgiliye özel romantik bir yılbaşı sitesi. Karlı bir kış gecesi sahnesi, 2027'ye geri sayım, açılan bir hediye kutusunun içinden çıkan aşk mektubu, yılın on iki anısı ve yeni yıl dilek kavanozu içerir. Sonunda havai fişek gösterisi vardır. Yeni yıl kartı, aşk mektubu sayfası olarak da bilinir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE occasion, tender and quiet: a love letter on a snowy night
+   IDEA a hand-made New Year's card: snowy village at night, a wrapped gift, a jar of wishes
+   PICTURE full-bleed SVG scene: moon, layered snowy hills, pines, a small house with a warm window, falling snow
+   COLOUR pine night #0d2620 ground, snow #f6f1ea ink, cranberry #d2334a accent, warm window #ffd58a as light only
+   TYPE Dancing Script for names and titles + Nunito for text
+   LAYOUT scene fills the first screen, title and countdown in the sky; below: gift, 12 moments, wish jar, fireworks */
+:root{color-scheme:dark;--bg:#0d2620;--bg2:#12332b;--ink:#f6f1ea;--soft:#c9d8d1;--red:#d2334a;--red2:#a51f35;--warm:#ffd58a;--line:rgba(246,241,234,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.script{font-family:"Dancing Script",cursive;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(36px,5vw,52px)}
+p{margin:0 0 1em}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--soft);max-width:60ch;margin-top:12px}
+
+/* hero */
+.hero{position:relative;min-height:min(100svh,900px);display:grid;overflow:hidden;background:linear-gradient(#08171a,#123a3a 70%,#1c4a44)}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sky{position:relative;z-index:2;align-self:start;padding:clamp(40px,8vh,96px) max(5vw,16px) 0;max-width:1180px;width:100%;margin:0 auto}
+.hero h1{font-size:clamp(52px,9vw,104px);max-width:11ch;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.hero .to{font-size:19px;color:var(--soft);margin-top:14px;max-width:34ch}
+.count{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.count div{background:rgba(8,23,26,.55);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:84px;text-align:center;backdrop-filter:blur(4px)}
+.count b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.count span{font-size:13px;color:var(--soft)}
+.count.done{font-family:"Dancing Script",cursive;font-size:clamp(34px,5vw,48px)}
+
+/* gift */
+.gift{background:var(--bg2)}
+.giftgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center;margin-top:36px}
+.box{position:relative;width:min(320px,80%);aspect-ratio:1/1.05;margin:0 auto;border:0;background:none;padding:0;display:block}
+.box .lid,.box .base{position:absolute;left:0;right:0;border-radius:8px}
+.box .base{bottom:0;height:72%;background:linear-gradient(90deg,var(--red2),var(--red) 40%,var(--red2))}
+.box .lid{top:12%;height:20%;left:-5%;right:-5%;background:linear-gradient(90deg,#b7243b,#e04a5f 40%,#b7243b);transition:transform .9s cubic-bezier(.3,1.4,.5,1);z-index:2;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.box .rib{position:absolute;left:44%;width:12%;background:var(--warm);top:12%;bottom:0;z-index:3;transition:transform .9s}
+.box .bow{position:absolute;left:50%;top:0;width:44%;transform:translateX(-50%);z-index:4;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.box.open .lid{transform:translateY(-70%) rotate(-14deg)}
+.box.open .bow{transform:translate(-80%,-80%) rotate(-18deg)}
+.box.open .rib{transform:scaleY(.72);transform-origin:bottom}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin-top:16px}
+.letter{background:var(--ink);color:#2a1d1a;border-radius:6px;padding:clamp(24px,4vw,44px);box-shadow:0 20px 50px rgba(0,0,0,.35);transform-origin:bottom center;transition:opacity .8s,transform .8s;position:relative}
+.letter.shut{opacity:.0;transform:translateY(30px) scale(.96);pointer-events:none}
+.letter .script{font-size:34px;color:var(--red2);margin-bottom:14px}
+.letter .sign{font-family:"Dancing Script",cursive;font-size:30px;color:var(--red2);text-align:right;margin:8px 0 0}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+
+/* months */
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:36px}
+.m{background:rgba(246,241,234,.05);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.m svg{grid-row:span 2;width:44px;height:44px}
+.m h3{margin:0;font-size:15px;font-weight:800;color:var(--warm)}
+.m p{margin:0;font-size:16px;color:var(--ink)}
+
+/* jar */
+.jar{background:var(--bg2)}
+.jargrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;margin-top:36px}
+.jarfig{position:relative;max-width:340px;width:100%;margin:0 auto;aspect-ratio:3/4}
+.jarfig svg{position:absolute;inset:0;width:100%;height:100%}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);min-height:48px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px}
+.btn:hover{background:#e04a5f}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{background:rgba(246,241,234,.08)}
+ul.wishes{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.wishes li{display:flex;gap:10px;align-items:center;background:rgba(246,241,234,.06);border-radius:12px;padding:10px 10px 10px 14px}
+ul.wishes li span{flex:1}
+ul.wishes li button{background:none;border:0;color:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px}
+ul.wishes li button:hover{background:rgba(255,255,255,.1)}
+
+/* finale */
+.finale{position:relative;text-align:center;overflow:hidden;min-height:520px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 120%,#1c4a44,#08171a 70%)}
+#fw{position:absolute;inset:0;width:100%;height:100%}
+.finale .in{position:relative;z-index:2;max-width:640px}
+.finale h2{font-size:clamp(48px,8vw,88px)}
+.finale p{color:var(--soft);margin:16px auto 24px}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px;background:#08171a}
+
+@media(max-width:520px){.count{gap:8px}.count div{min-width:0;flex:1 1 0;padding:8px 6px}}
+@media(max-width:760px){.giftgrid,.jargrid{grid-template-columns:minmax(0,1fr)}.jarfig{max-width:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="moonglow"><stop offset="0" stop-color="#fff8e6" stop-opacity=".5"/><stop offset="1" stop-color="#fff8e6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0dd"/><stop offset="1" stop-color="#8fb0ab"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1ee"/><stop offset="1" stop-color="#b8cfca"/></linearGradient>
+      <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset="1" stop-color="#dfe9e5"/></linearGradient>
+      <radialGradient id="win"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#ffb84d"/></radialGradient>
+      <radialGradient id="winglow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+      <g id="pine"><path d="M0-120 L34-60 H18 L46-14 H24 L56 30 H-56 L-24-14 H-46 L-18-60 H-34Z" fill="#163f36"/><path d="M0-120 L-34-60 H-18 L-46-14 H-24 L-56 30 H0Z" fill="#0f3029"/><path d="M0-120 L14-96 L-6-90 Z M-20-62 L22-62 L8-54 Z M-28-16 L30-16 L6-8Z" fill="#f6f1ea" opacity=".9"/><rect x="-6" y="30" width="12" height="16" fill="#3b2a22"/></g>
+    </defs>
+    <circle cx="1130" cy="190" r="190" fill="url(#moonglow)"/>
+    <circle cx="1130" cy="190" r="62" fill="#fff6df"/>
+    <circle cx="1110" cy="175" r="10" fill="#efe3c4"/><circle cx="1150" cy="210" r="7" fill="#efe3c4"/>
+    <g id="stars" fill="#fff"></g>
+    <path d="M0 560 C220 500 420 520 640 560 S1100 500 1440 540 V900 H0Z" fill="url(#h1)" opacity=".85"/>
+    <g id="farpines" opacity=".55"></g>
+    <path d="M0 650 C300 590 560 640 820 620 S1260 580 1440 630 V900 H0Z" fill="url(#h2)"/>
+    <g transform="translate(980 640)">
+      <ellipse cx="0" cy="12" rx="170" ry="70" fill="url(#winglow)"/>
+      <rect x="-90" y="-70" width="180" height="90" fill="#5a3427"/>
+      <rect x="-90" y="-70" width="90" height="90" fill="#4a2a20"/>
+      <path d="M-112-66 L0-150 L112-66Z" fill="#2c1a15"/>
+      <path d="M-118-62 L0-156 L118-62 L104-56 L0-138 L-104-56Z" fill="#fbfaf6"/>
+      <rect x="40" y="-150" width="22" height="46" fill="#4a2a20"/><rect x="36" y="-156" width="30" height="10" fill="#fbfaf6"/>
+      <rect x="-60" y="-44" width="40" height="36" rx="3" fill="url(#win)"/><path d="M-40-44V-8M-60-26H-20" stroke="#5a3427" stroke-width="4"/>
+      <rect x="18" y="-50" width="34" height="70" rx="3" fill="#2c1a15"/><circle cx="46" cy="-14" r="3" fill="#ffd58a"/>
+      <path d="M-90 20 H90" stroke="#fbfaf6" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <path d="M0 760 C260 700 520 760 760 740 S1200 700 1440 740 V900 H0Z" fill="url(#h3)"/>
+    <g id="nearpines"></g>
+  </svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="sky">
+    <h1><span id="nm1">Sevgilim</span>, yeni yılımız kutlu olsun</h1>
+    <p class="to">2026'yı seninle bitirip 2027'ye seninle başlıyorum. Gece yarısına kalan süre:</p>
+    <div class="count" id="count" role="timer" aria-live="off"></div>
+  </div>
+</header>
+
+<section class="band gift" id="hediye">
+  <div class="wrap">
+    <h2>Sana küçük bir hediye</h2>
+    <p class="lead">Kutunun içinde, bu yıl sana söylemek isteyip de hep bir yere yazmayı beklediğim şeyler var.</p>
+    <div class="giftgrid">
+      <div>
+        <button class="box" id="box" aria-label="Hediyeyi aç" aria-expanded="false">
+          <span class="base"></span><span class="lid"></span><span class="rib"></span>
+          <svg class="bow" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 50 C30 10 0 20 8 46 C14 62 44 58 60 50Z" fill="#ffd58a"/><path d="M60 50 C90 10 120 20 112 46 C106 62 76 58 60 50Z" fill="#f2c063"/><circle cx="60" cy="50" r="10" fill="#e8b24f"/></svg>
+        </button>
+        <p class="hint" id="hint">Açmak için kutuya dokun</p>
+      </div>
+      <article class="letter shut" id="letter" aria-hidden="true">
+        <p class="script">Canım <span class="nm">Sevgilim</span>,</p>
+        <p>Bir yıl daha bitiyor ve dönüp baktığımda aklımda kalan her güzel şeyin içinde sen varsın. Sabah gelen ilk mesajın, yorgun günlerde sesini duyunca geçen o ağırlık, birlikte güldüğümüz saçma şakalar…</p>
+        <p>Bu yıl bana sabrı, şefkati ve bir insanın yanında nasıl ev gibi hissedilebileceğini öğrettin. Her zaman doğru şeyi söyleyemedim belki, ama seni sevmekten hiç vazgeçmedim.</p>
+        <p>2027'de de elini tutmak, yeni şehirler görmek, mutfakta beraber bir şeyler yakmak ve her gece “iyi ki” demek istiyorum. Yeni yılın ilk dakikası da, son dakikası da seninle olsun.</p>
+        <p class="sign">Seni çok seven, <span id="from">ben</span></p>
+      </article>
+    </div>
+    <p class="note">Mektup örnek metindir; kendi sözlerinle değiştirebilirsin.</p>
+  </div>
+</section>
+
+<section class="band" id="anilar">
+  <div class="wrap">
+    <h2>2026'dan on iki an</h2>
+    <p class="lead">Her aydan aklımda kalan bir şey. Hepsi küçük, hepsi bizim.</p>
+    <div class="months" id="months"></div>
+    <p class="note">Anılar örnek; her ayı kendi hatıralarınla doldurabilirsin.</p>
+  </div>
+</section>
+
+<section class="band jar" id="dilekler">
+  <div class="wrap">
+    <h2>2027 dilek kavanozumuz</h2>
+    <div class="jargrid">
+      <div class="jarfig"><svg id="jarsvg" viewBox="0 0 300 400" aria-hidden="true"></svg></div>
+      <div>
+        <p class="lead">Yeni yılda birlikte yapmak istediğin şeyleri yaz, kavanoza at. Her dilek kavanozda bir yıldız olur.</p>
+        <form id="wf">
+          <label for="wi" class="sr" style="position:absolute;left:-9999px">Dilek</label>
+          <input id="wi" maxlength="90" placeholder="Örneğin: birlikte deniz kenarında kahvaltı" autocomplete="off">
+          <button class="btn" type="submit">Kavanoza at</button>
+        </form>
+        <ul class="wishes" id="wl"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="finale" id="final">
+  <canvas id="fw" aria-hidden="true"></canvas>
+  <div class="in band">
+    <h2>İyi ki varsın</h2>
+    <p>Yeni yıl seninle güzel. Gece yarısını beklemeden kutlamak istersen:</p>
+    <button class="btn" id="fire">Havai fişekleri yak</button>
+  </div>
+</section>
+
+<footer>Sadece senin için yapıldı · 31 Aralık 2026</footer>
+
+<script>
+{
+  /* Kişiselleştirme: isimleri buradan değiştir */
+  const CONFIG = { to: "Sevgilim", from: "ben" };
+  document.getElementById('nm1').textContent = CONFIG.to;
+  document.querySelectorAll('.nm').forEach(e => e.textContent = CONFIG.to);
+  document.getElementById('from').textContent = CONFIG.from;
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* scene: stars and pines */
+  const stars = document.getElementById('stars');
+  stars.innerHTML = Array.from({length: 90}, () => `<circle cx="${(rnd()*1440).toFixed(0)}" cy="${(rnd()*480).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join('');
+  const pines = (id, n, y0, y1, s0, s1) => {
+    document.getElementById(id).innerHTML = Array.from({length: n}, () => {
+      let x = rnd() * 1440; if (x > 820 && x < 1150) x -= 420;
+      const s = s0 + rnd() * (s1 - s0);
+      return `<use href="#pine" transform="translate(${x.toFixed(0)} ${(y0 + rnd()*(y1-y0)).toFixed(0)}) scale(${s.toFixed(2)})"/>`;
+    }).join('');
+  };
+  pines('farpines', 22, 560, 600, .45, .7);
+  pines('nearpines', 9, 770, 820, 1, 1.5);
+
+  /* countdown */
+  const cEl = document.getElementById('count');
+  const target = new Date(2027, 0, 1, 0, 0, 0);
+  let celebrated = false;
+  const tick = () => {
+    const d = target - new Date();
+    if (d <= 0) {
+      cEl.className = 'count done';
+      cEl.textContent = 'Mutlu yıllar, 2027 bizim!';
+      if (!celebrated) { celebrated = true; burst(14); }
+      return;
+    }
+    const u = [[Math.floor(d/864e5),'gün'],[Math.floor(d/36e5)%24,'saat'],[Math.floor(d/6e4)%60,'dakika'],[Math.floor(d/1e3)%60,'saniye']];
+    cEl.innerHTML = u.map(([v,l]) => `<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+  };
+
+  /* snow */
+  const sc = document.getElementById('snow'), sx = sc.getContext('2d');
+  let flakes = [];
+  const sizeSnow = () => {
+    const r = devicePixelRatio || 1;
+    sc.width = sc.clientWidth * r; sc.height = sc.clientHeight * r; sx.setTransform(r,0,0,r,0,0);
+    const n = Math.round(sc.clientWidth * sc.clientHeight / 9000);
+    flakes = Array.from({length: n}, () => ({x: Math.random()*sc.clientWidth, y: Math.random()*sc.clientHeight, r: Math.random()*2.4+.6, v: Math.random()*.6+.3, w: Math.random()*6.28}));
+  };
+  const snow = () => {
+    sx.clearRect(0,0,sc.clientWidth,sc.clientHeight); sx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      if (!reduce) { f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .4; if (f.y > sc.clientHeight) { f.y = -4; f.x = Math.random()*sc.clientWidth; } }
+      sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 6.28); sx.fill();
+    }
+    if (!reduce) requestAnimationFrame(snow);
+  };
+  const roSnow = new ResizeObserver(() => { sizeSnow(); if (reduce) snow(); });
+  roSnow.observe(sc);
+
+  /* gift */
+  const box = document.getElementById('box'), letter = document.getElementById('letter');
+  box.addEventListener('click', () => {
+    const open = box.classList.toggle('open');
+    letter.classList.toggle('shut', !open);
+    letter.setAttribute('aria-hidden', String(!open));
+    box.setAttribute('aria-expanded', String(open));
+    box.setAttribute('aria-label', open ? 'Hediyeyi kapat' : 'Hediyeyi aç');
+    document.getElementById('hint').textContent = open ? 'Kapatmak için tekrar dokun' : 'Açmak için kutuya dokun';
+  });
+
+  /* months */
+  const icons = {
+    snow: '<circle cx="22" cy="22" r="20" fill="#1c4a44"/><path d="M22 10v24M12 16l20 12M12 28l20-12" stroke="#f6f1ea" stroke-width="2.5" stroke-linecap="round"/>',
+    heart: '<circle cx="22" cy="22" r="20" fill="#5b1c27"/><path d="M22 31s-10-6-10-12a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-10 12-10 12z" fill="#d2334a"/>',
+    flower: '<circle cx="22" cy="22" r="20" fill="#1c4a44"/><g fill="#ffb3c1"><circle cx="22" cy="15" r="5"/><circle cx="29" cy="22" r="5"/><circle cx="22" cy="29" r="5"/><circle cx="15" cy="22" r="5"/></g><circle cx="22" cy="22" r="4" fill="#ffd58a"/>',
+    sun: '<circle cx="22" cy="22" r="20" fill="#5a4320"/><circle cx="22" cy="22" r="8" fill="#ffd58a"/><path d="M22 7v5M22 32v5M7 22h5M32 22h5M12 12l3 3M29 29l3 3M12 32l3-3M29 15l3-3" stroke="#ffd58a" stroke-width="2.5" stroke-linecap="round"/>',
+    wave: '<circle cx="22" cy="22" r="20" fill="#16404f"/><path d="M8 20q4-4 7 0t7 0 7 0 7 0M8 28q4-4 7 0t7 0 7 0 7 0" stroke="#bfe6ef" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+    leaf: '<circle cx="22" cy="22" r="20" fill="#5a2a18"/><path d="M13 31C13 18 22 12 32 12c0 12-7 19-19 19z" fill="#e2763f"/><path d="M13 31L27 17" stroke="#5a2a18" stroke-width="2"/>',
+    cup: '<circle cx="22" cy="22" r="20" fill="#3b2a22"/><path d="M12 18h16v8a8 8 0 0 1-16 0z" fill="#f6f1ea"/><path d="M28 20h3a3 3 0 0 1 0 6h-3" stroke="#f6f1ea" stroke-width="2.5" fill="none"/><path d="M17 9c-2 3 2 4 0 7M23 9c-2 3 2 4 0 7" stroke="#c9d8d1" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    star: '<circle cx="22" cy="22" r="20" fill="#1c4a44"/><path d="M22 10l3.5 8 8.5.7-6.5 5.6 2 8.4L22 28l-7.5 4.7 2-8.4L10 18.7l8.5-.7z" fill="#ffd58a"/>'
+  };
+  const M = [
+    ['Ocak','snow','Yılın ilk karında, eldivensiz tuttuğun elim donmuştu ama hiç bırakmak istemedim.'],
+    ['Şubat','heart','Sevgililer Günü\'nde yaktığımız o yemek. Pizza söyledik ve yine de en güzel akşamdı.'],
+    ['Mart','cup','Yağmurlu bir pazar, battaniye, iki kahve ve bitmeyen bir dizi.'],
+    ['Nisan','flower','Baharın ilk güneşinde uzun bir yürüyüş. Konuştuk, konuştuk, hiç susmadık.'],
+    ['Mayıs','sun','Gülüşünün fotoğrafını çektiğim gün. Hâlâ telefonumun ekranında.'],
+    ['Haziran','wave','Denize ilk girişimiz. Sen “soğuk değil” dedin, değildi, ben inandım.'],
+    ['Temmuz','sun','Gece yarısı balkon sohbetleri ve yıldızları sayamamamız.'],
+    ['Ağustos','wave','Kısa bir kaçamak, uzun bir yol ve arabada bağıra bağıra söylediğimiz şarkılar.'],
+    ['Eylül','leaf','Yorgun bir günün sonunda kapıda beni bekleyen sarılman.'],
+    ['Ekim','leaf','Sonbahar yapraklarında sana söylediğim o cümle: “Seninle her şey kolay.”'],
+    ['Kasım','cup','Hasta olduğumda getirdiğin çorba. Hiçbir ilaç o kadar iyi gelmedi.'],
+    ['Aralık','star','Bu sayfayı yaparken seni düşündüğüm her dakika.']
+  ];
+  document.getElementById('months').innerHTML = M.map(([m,i,t]) => `<div class="m"><svg viewBox="0 0 44 44" aria-hidden="true">${icons[i]}</svg><h3>${m}</h3><p>${t}</p></div>`).join('');
+
+  /* wish jar */
+  const KEY = 'yilbasi2027-dilekler';
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let wishes;
+  try { wishes = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!Array.isArray(wishes)) wishes = ['Birlikte yeni bir şehir keşfetmek','Her pazar kahvaltıyı beraber yapmak','Daha çok gülmek, daha az dert etmek'];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(wishes)); } catch (e) {} };
+  const jar = document.getElementById('jarsvg');
+  const drawJar = () => {
+    let s = 3, r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const st = wishes.map((w, i) => {
+      const x = 70 + r()*160, y = 350 - (i % 14) * 18 - r()*16, c = ['#ffd58a','#ffb3c1','#f6f1ea','#bfe6ef'][i % 4];
+      return `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r()*60).toFixed(0)}) scale(.9)" d="M0-11l3 7 8 .6-6 5 2 8-7-4.3-7 4.3 2-8-6-5 8-.6z" fill="${c}"/>`;
+    }).join('');
+    jar.innerHTML = `<ellipse cx="150" cy="385" rx="120" ry="10" fill="rgba(0,0,0,.25)"/>
+      <path d="M90 70 h120 v20 c40 20 50 50 50 90 v170 c0 22-18 35-40 35 H80 c-22 0-40-13-40-35 V180 c0-40 10-70 50-90z" fill="rgba(191,230,239,.12)" stroke="#c9d8d1" stroke-width="3"/>
+      ${st}
+      <path d="M62 170 c-6 40-6 120 0 170" stroke="rgba(255,255,255,.35)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <rect x="82" y="44" width="136" height="30" rx="6" fill="#a51f35"/><path d="M82 58 h136" stroke="#ffd58a" stroke-width="4"/>
+      <text x="150" y="250" text-anchor="middle" font-family="Dancing Script, cursive" font-size="34" fill="#f6f1ea" opacity=".9">2027</text>`;
+  };
+  const list = document.getElementById('wl');
+  const render = () => {
+    list.innerHTML = wishes.map((w, i) => `<li><span>${esc(w)}</span><button type="button" data-i="${i}" aria-label="Dileği sil">×</button></li>`).join('');
+    drawJar();
+  };
+  document.getElementById('wf').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('wi'), v = inp.value.trim();
+    if (!v) return;
+    wishes.push(v); inp.value = ''; save(); render();
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    wishes.splice(+b.dataset.i, 1); save(); render();
+  });
+
+  /* fireworks */
+  const fc = document.getElementById('fw'), fx = fc.getContext('2d');
+  let parts = [], running = false;
+  const sizeFw = () => { const r = devicePixelRatio || 1; fc.width = fc.clientWidth*r; fc.height = fc.clientHeight*r; fx.setTransform(r,0,0,r,0,0); };
+  const roFw = new ResizeObserver(sizeFw); roFw.observe(fc);
+  const colors = ['#ffd58a','#d2334a','#ffb3c1','#f6f1ea','#bfe6ef'];
+  function boom(x, y) {
+    const c = colors[Math.floor(Math.random()*colors.length)], n = 70, heart = Math.random() < .35;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283; let vx, vy;
+      if (heart) { vx = 16*Math.sin(a)**3/6; vy = -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/6; }
+      else { const s = Math.random()*3+1.5; vx = Math.cos(a)*s; vy = Math.sin(a)*s; }
+      parts.push({x, y, vx, vy, life: 1, c});
+    }
+  }
+  function frame() {
+    const W = fc.clientWidth, H = fc.clientHeight;
+    fx.globalCompositeOperation = 'destination-out'; fx.fillStyle = 'rgba(0,0,0,.18)'; fx.fillRect(0,0,W,H);
+    fx.globalCompositeOperation = 'lighter';
+    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .03; p.vx *= .985; p.vy *= .985; p.life -= .012; fx.globalAlpha = Math.max(p.life,0); fx.fillStyle = p.c; fx.beginPath(); fx.arc(p.x, p.y, 2.2, 0, 6.28); fx.fill(); }
+    fx.globalAlpha = 1;
+    parts = parts.filter(p => p.life > 0);
+    if (parts.length) requestAnimationFrame(frame); else { running = false; fx.clearRect(0,0,W,H); }
+  }
+  function burst(k) {
+    const W = fc.clientWidth, H = fc.clientHeight;
+    for (let i = 0; i < k; i++) setTimeout(() => {
+      boom(W*(.15+Math.random()*.7), H*(.15+Math.random()*.4));
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    }, reduce ? 0 : i * 280);
+  }
+  document.getElementById('fire').addEventListener('click', () => burst(reduce ? 3 : 10));
+
+  render();
+  tick(); setInterval(tick, 1000);
+  if (!reduce) requestAnimationFrame(snow);
+}
+</script>
+</body>
+</html>
