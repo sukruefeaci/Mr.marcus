@@ -66,9 +66,9 @@ konser bileti, konser bileti fiyatları, konser bileti neden pahalı, konser bil
 
 | Dosya | Süre | Başlık | Yayın |
 |---|---|---|---|
-| `konser_short1.mp4` | ~39 sn | 2.000 Liralık Konser Biletinin Sadece 200'ü Sanatçıya?! #shorts | Paz 13 Ara 20:00 |
-| `konser_short2.mp4` | ~53 sn | Konser Organizatörü Ne Zaman Kâra Geçer? #shorts | Pzt 14 Ara 20:00 |
-| `konser_short3.mp4` | ~43 sn | Bilet Pahalıysa Sanatçı mı Kazanıyor? #shorts | Sal 15 Ara 12:00 |
+| `konser_short1.mp4` | ~36 sn | 2.000 Liralık Konser Biletinin Sadece 200'ü Sanatçıya?! #shorts | Paz 13 Ara 20:00 |
+| `konser_short2.mp4` | ~57 sn | Konser Organizatörü Ne Zaman Kâra Geçer? #shorts | Pzt 14 Ara 20:00 |
+| `konser_short3.mp4` | ~49 sn | Bilet Pahalıysa Sanatçı mı Kazanıyor? #shorts | Sal 15 Ara 12:00 |
 
 Shorts açıklaması (her birine):
 ```
