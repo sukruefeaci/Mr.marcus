@@ -1,6 +1,7 @@
 // Kırık Mühür — 10 saniyelik örnek bölüm.
 // Kenar çizgili, düz tonlu (cel-shading) 3D tarikat avlusu; her şey kodla üretilir.
 import * as THREE from 'three';
+import { kaanYap, ustaYap } from './karakter.js';
 
 const W = 1080, H = 1920;
 const ENV = await (await fetch('ses/zarf.json')).json();   // ağız senkronu için ses zarfı (30 fps)
@@ -278,126 +279,21 @@ const raf = new THREE.Group(); raf.position.set(-12, 0, 0); raf.rotation.y = Mat
 mesh(new THREE.BoxGeometry(3.4, .14, .5), ahsap, 0, 2.4, 0, raf); mesh(new THREE.BoxGeometry(3.4, .14, .5), ahsap, 0, .5, 0, raf);
 for (let i = 0; i < 6; i++) { const m = mesh(new THREE.CylinderGeometry(.035, .035, 2.6, 6), toon('#8a6a4a'), -1.4 + i * .56, 1.6, .1, raf); m.rotation.z = .12; }
 
-// ---------- karakterler ----------
-const ten = toon('#eab48d'), tenKoyu = toon('#d79c74');
-
-function yuz(head, o) {
-  // gözler, kaşlar, ağız — duygu bunlarla taşınır
-  const f = {};
-  const goz = (sx) => {
-    const g = new THREE.Group(); g.position.set(sx * .085, .02, .175); head.add(g);
-    const ak = mesh(new THREE.SphereGeometry(.042, 16, 12), flat('#fbfbf7'), 0, 0, 0, g); ak.scale.set(1.25, .8, .5);
-    const ir = mesh(new THREE.SphereGeometry(.028, 14, 10), flat(o.goz || '#3a2418'), 0, 0, .014, g); ir.scale.set(1, 1.05, .5);
-    const pu = mesh(new THREE.SphereGeometry(.013, 10, 8), flat('#0b0706'), 0, 0, .024, g);
-    const pa = mesh(new THREE.SphereGeometry(.0055, 6, 6), flat('#ffffff'), .01, .012, .03, g);
-    const ust = mesh(new THREE.BoxGeometry(.11, .012, .03), flat('#1b120e'), 0, .033, .012, g); // kirpik çizgisi
-    [ak, ir, pu, pa, ust].forEach(m => m.castShadow = false);
-    return { g, ir, pu, pa, ust };
-  };
-  f.gl = goz(-1); f.gr = goz(1);
-  const kas = (sx) => { const k = mesh(new THREE.BoxGeometry(.1, .018, .03), flat(o.kas || '#1d1410'), sx * .088, .085, .178, head); k.castShadow = false; return k; };
-  f.kl = kas(-1); f.kr = kas(1);
-  const burun = mesh(new THREE.ConeGeometry(.026, .08, 8), tenKoyu, 0, -.035, .2, head); burun.rotation.x = Math.PI / 2 + .35;
-  f.agiz = mesh(new THREE.SphereGeometry(.04, 14, 8), flat('#5a1c1c'), 0, -.105, .182, head);
-  f.agiz.scale.set(1, .12, .4); f.agiz.castShadow = false;
-  f.dudak = mesh(new THREE.BoxGeometry(.07, .008, .02), flat('#7a3530'), 0, -.1, .19, head); f.dudak.castShadow = false;
-  for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(.035, 10, 8), ten, sx * .2, 0, 0, head).scale.set(.5, 1, .8);
-  return f;
-}
-
-function karakter(o) {
-  const root = new THREE.Group();
-  const P = { root };
-  P.kalca = new THREE.Group(); P.kalca.position.y = .98; root.add(P.kalca);
-  // bacaklar
-  for (const sx of [-1, 1]) {
-    const b = mesh(new THREE.CylinderGeometry(.15, .11, .88, 12), toon(o.pantolon), sx * .12, -.47, 0, P.kalca);
-    mesh(new THREE.CylinderGeometry(.1, .12, .3, 12), toon('#1c1c22'), sx * .12, -.86, .02, P.kalca);
-    mesh(new THREE.BoxGeometry(.17, .09, .3), toon('#1c1c22'), sx * .12, -.94, .07, P.kalca);
-  }
-  if (o.etek) { // uzun cübbe eteği
-    mesh(new THREE.CylinderGeometry(.27, .46, .95, 18, 1, true), toon(o.etek, { side: THREE.DoubleSide }), 0, -.45, 0, P.kalca);
-  }
-  P.govde = new THREE.Group(); P.govde.position.y = .02; P.kalca.add(P.govde);
-  mesh(new THREE.CylinderGeometry(.27, .22, .62, 16), toon(o.ust), 0, .3, 0, P.govde);
-  // yaka (V)
-  const yaka = mesh(new THREE.CylinderGeometry(.24, .24, .5, 3, 1, true), toon(o.yaka, { side: THREE.DoubleSide }), 0, .38, .13, P.govde);
-  yaka.scale.set(.5, 1, .12); yaka.rotation.z = Math.PI;
-  if (o.ic) { const ic = mesh(new THREE.CylinderGeometry(.1, .01, .32, 3), toon(o.ic), 0, .46, .23, P.govde); ic.rotation.z = Math.PI; ic.scale.z = .2; }
-  mesh(new THREE.CylinderGeometry(.235, .235, .12, 16), toon(o.kusak), 0, .04, 0, P.govde);
-  if (o.toka) mesh(new THREE.CylinderGeometry(.05, .05, .05, 12), toon(o.toka), 0, .04, .235, P.govde).rotation.x = Math.PI / 2;
-  if (o.omuz) for (const sx of [-1, 1]) { const om = mesh(new THREE.SphereGeometry(.17, 14, 10), toon(o.omuz), sx * .3, .55, 0, P.govde); om.scale.set(1.15, .7, 1); }
-  // boyun + kafa
-  mesh(new THREE.CylinderGeometry(.065, .075, .14, 10), ten, 0, .66, 0, P.govde);
-  P.bas = new THREE.Group(); P.bas.position.y = .86; P.govde.add(P.bas);
-  const kafa = mesh(new THREE.SphereGeometry(.2, 28, 22), ten, 0, 0, 0, P.bas); kafa.scale.set(.92, 1.1, .97);
-  const cene = mesh(new THREE.SphereGeometry(.13, 16, 12), ten, 0, -.11, .05, P.bas); cene.scale.set(1, .8, .9);
-  P.yuz = yuz(P.bas, o);
-  o.sac(P.bas, P);
-  // kollar
-  const kol = (sx) => {
-    const omz = new THREE.Group(); omz.position.set(sx * .31, .52, 0); P.govde.add(omz);
-    mesh(new THREE.CylinderGeometry(.075, .065, .32, 10), toon(o.kol || o.ust), 0, -.16, 0, omz);
-    const dir = new THREE.Group(); dir.position.y = -.32; omz.add(dir);
-    mesh(new THREE.CylinderGeometry(.065, .1, .28, 10), toon(o.kol || o.ust), 0, -.13, 0, dir);
-    if (o.bileklik) mesh(new THREE.CylinderGeometry(.068, .068, .07, 10), toon(o.bileklik), 0, -.23, 0, dir);
-    const el = mesh(new THREE.SphereGeometry(.058, 12, 10), ten, 0, -.32, .01, dir); el.scale.set(.85, 1.2, .7);
-    const bas = mesh(new THREE.CylinderGeometry(.02, .02, .08, 6), ten, sx * -.04, -.3, .04, dir); bas.rotation.z = sx * .6;
-    return { omz, dir, el };
-  };
-  P.kl = kol(-1); P.kr = kol(1);
-  P.kl.omz.rotation.z = -.12; P.kr.omz.rotation.z = .12;
-  return P;
-}
-
-// KAHRAMAN — Kaan: genç, siyah atkuyruklu, beyaz tunik + petrol yeşili yaka
-const kaan = karakter({
-  ust: '#eef0f2', yaka: '#1f6f78', ic: '#f6d3b5', kusak: '#4a3326', pantolon: '#4b4f5c', kol: '#eef0f2', bileklik: '#1f6f78',
-  goz: '#3b2416',
-  sac: (bas, P) => {
-    const s = toon('#17141a');
-    const kap = mesh(new THREE.SphereGeometry(.215, 26, 18, 0, Math.PI * 2, 0, Math.PI * .56), s, 0, .025, -.012, bas); kap.scale.set(.96, 1.12, 1.02);
-    const arka = mesh(new THREE.SphereGeometry(.2, 20, 14), s, 0, .0, -.06, bas); arka.scale.set(.95, 1.05, .9);
-    for (const [x, r, l] of [[-.12, .3, .2], [.13, -.28, .22], [-.04, .1, .14], [.05, -.12, .13]]) {
-      const p = mesh(new THREE.BoxGeometry(.05, l, .03), s, x, .08 - l * .3, .17, bas); p.rotation.z = r;
-    }
-    for (const sx of [-1, 1]) { const y = mesh(new THREE.BoxGeometry(.04, .32, .04), s, sx * .17, -.1, .06, bas); y.rotation.z = sx * -.08; }
-    const bag = mesh(new THREE.TorusGeometry(.045, .02, 8, 14), toon('#1f6f78'), 0, .17, -.15, bas); bag.rotation.x = -.6;
-    // atkuyruğu: zincir halinde sallanır
-    P.kuyruk = []; let par = new THREE.Group(); par.position.set(0, .18, -.17); bas.add(par);
-    for (let i = 0; i < 5; i++) { const seg = new THREE.Group(); seg.position.y = i ? -.13 : 0; par.add(seg);
-      mesh(new THREE.CylinderGeometry(.05 - i * .007, .045 - i * .007, .14, 8), s, 0, -.07, 0, seg); P.kuyruk.push(seg); par = seg; }
-    P.kuyruk[0].rotation.x = -2.5;
-  },
-});
-// kahramanın kılıcı (düz jian)
-const kilic = new THREE.Group(); kaan.kr.dir.add(kilic); kilic.position.set(0, -.33, .02);
-mesh(new THREE.CylinderGeometry(.022, .022, .22, 8), toon('#2a1c18'), 0, 0, 0, kilic);
-mesh(new THREE.BoxGeometry(.2, .035, .06), altin, 0, -.12, 0, kilic);
-const bicak = mesh(new THREE.BoxGeometry(.045, .95, .012), toon('#d8e2ea'), 0, -.6, 0, kilic);
-const parilti = mesh(new THREE.SphereGeometry(.12, 10, 8), flat('#ffffff', { transparent: true, opacity: 0 }), 0, -.95, 0, kilic); parilti.castShadow = false;
+// ---------- karakterler (karakter.js) ----------
+const ten = toon('#e8b590');
+const kaan = kaanYap();
+const kilic = new THREE.Group(); kaan.kr.bilek.add(kilic); kilic.position.set(0, -.065, .005);
+mesh(new THREE.CylinderGeometry(.016, .016, .2, 10), toon('#2a1c18'), 0, .04, 0, kilic);
+mesh(new THREE.BoxGeometry(.16, .025, .05), altin, 0, -.07, 0, kilic);
+mesh(new THREE.SphereGeometry(.025, 10, 8), altin, 0, .15, 0, kilic);
+const bicak = mesh(new THREE.BoxGeometry(.04, .85, .008), toon('#d8e2ea'), 0, -.5, 0, kilic);
+const parilti = mesh(new THREE.SphereGeometry(.035, 10, 8), flat('#ffffff', { transparent: true, opacity: 0 }), 0, -.92, 0, kilic); parilti.castShadow = false;
+kaan.kr.el.yumruk(1);
 kaan.root.position.set(0, 0, -1.5); kaan.root.rotation.y = Math.PI; scene.add(kaan.root);
-
-// USTA — Kara Doğan: kır saçlı, topuzlu, keskin sakallı tarikat lideri
-const usta = karakter({
-  ust: '#1d1a26', yaka: '#7c1520', ic: '#c9a13b', kusak: '#d4a23a', toka: '#1f8a72', pantolon: '#1d1a26', etek: '#1d1a26',
-  kol: '#1d1a26', omuz: '#2b2535', bileklik: '#7c1520', goz: '#2a1a10', kas: '#9a9aa2',
-  sac: (bas) => {
-    const s = toon('#a9a9b2');
-    const kap = mesh(new THREE.SphereGeometry(.212, 26, 18, 0, Math.PI * 2, 0, Math.PI * .5), s, 0, .03, -.02, bas); kap.scale.set(.96, 1.1, 1.02);
-    mesh(new THREE.SphereGeometry(.2, 18, 12), s, 0, -.01, -.07, bas).scale.set(.95, 1, .85);
-    mesh(new THREE.SphereGeometry(.075, 14, 10), s, 0, .25, -.02, bas);
-    mesh(new THREE.CylinderGeometry(.05, .06, .05, 10), altin, 0, .3, -.02, bas);
-    mesh(new THREE.BoxGeometry(.28, .02, .02), altin, 0, .27, -.02, bas);
-    const sakal = mesh(new THREE.ConeGeometry(.09, .26, 10), toon('#d2d2d8'), 0, -.24, .1, bas); sakal.rotation.x = Math.PI - .25;
-    for (const sx of [-1, 1]) { const b = mesh(new THREE.CylinderGeometry(.012, .02, .14, 6), toon('#d2d2d8'), sx * .055, -.13, .19, bas); b.rotation.z = sx * 1.1; }
-    for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(.12, 12, 10), toon('#c4c4cc'), sx * .12, -.12, .07, bas).scale.set(.45, .85, .55);
-    // yara izi (sol göz)
-    const iz = mesh(new THREE.BoxGeometry(.01, .13, .01), flat('#8a4a3a'), -.085, .03, .2, bas); iz.rotation.z = .3;
-  },
-});
+const usta = ustaYap();
 usta.root.scale.setScalar(1.08);
 usta.root.position.set(0, 2.2, TAP_Z + 3.3); scene.add(usta.root);
+
 
 // seyirci öğrenciler
 const kalabalik = [];
@@ -457,17 +353,7 @@ postSahne.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 const $ = id => document.getElementById(id);
 function zarf(ad, t) { const a = ENV[ad]; const i = Math.floor((t - OFS[ad]) * 30); return i >= 0 && i < a.length ? a[i] : 0; }
 
-function ifade(P, e) {
-  const f = P.yuz;
-  f.kl.position.y = f.kr.position.y = .085 + (e.kasY || 0);
-  f.kl.rotation.z = -(e.kasA || 0); f.kr.rotation.z = (e.kasA || 0);
-  const gy = e.goz ?? 1;
-  for (const g of [f.gl, f.gr]) { g.g.scale.y = gy; g.ir.position.x = g.pu.position.x = (e.bakX || 0) * .012; g.ir.position.y = g.pu.position.y = (e.bakY || 0) * .01; }
-  f.agiz.scale.y = .12 + (e.agiz || 0) * .75; f.agiz.scale.x = 1 - (e.agiz || 0) * .25 + (e.gulum || 0) * .3;
-  f.agiz.position.y = -.105 - (e.agiz || 0) * .012;
-  f.dudak.visible = (e.agiz || 0) < .15;
-  f.dudak.rotation.z = 0; f.dudak.scale.x = 1 + (e.gulum || 0) * .4;
-}
+const ifade = (P, e) => P.ifade(e);
 function kirp(t, ph) { const k = (t + ph) % 3.1; return k < .12 ? .1 : 1; }
 
 const kesitler = [ // [baş, son]
@@ -492,45 +378,45 @@ window.renderAt = (t) => {
   const um = zarf('usta', t);
   usta.govde.scale.y = 1 + Math.sin(t * 2.1) * .008;
   const isaret = ease((t - 1.1) / .5) - ease((t - 3.0) / .5);
-  usta.kr.omz.rotation.x = -1.05 * isaret; usta.kr.omz.rotation.z = .12 + .15 * isaret; usta.kr.dir.rotation.x = -.25 * isaret;
-  usta.kl.omz.rotation.z = -.55; usta.kl.dir.rotation.x = -1.6; usta.kl.omz.rotation.x = .25; // sol el belde
+  usta.kr.omz.rotation.x = -.75 * isaret; usta.kr.omz.rotation.z = .1 + .28 * isaret; usta.kr.dir.rotation.x = -.35 * isaret; usta.kr.el.yumruk(.35 * (1 - isaret));
+  usta.kl.omz.rotation.z = -.08; usta.kl.omz.rotation.x = .35; usta.kl.dir.rotation.x = -.5; usta.kl.el.yumruk(.6); // sol kol arkada
   usta.bas.rotation.x = -.12 + Math.sin(t * 6) * um * .03; usta.bas.rotation.y = .06;
   usta.root.rotation.y = 0;
-  ifade(usta, { kasA: .28, kasY: -.008, goz: .78 * kirp(t, .4), agiz: um * .9, bakY: -1.2 });
+  ifade(usta, { kasA: .28, kasY: -.008, goz: .78 * kirp(t, .4), agiz: um * .9, bakY: 1 });
 
   // KAAN
   const km = zarf('kahraman', t);
   kaan.govde.scale.y = 1 + Math.sin(t * 2.6) * .01;
   const kaldir = ease((t - 7.15) / .55);
-  kaan.kr.omz.rotation.x = lerp(-.15, -1.55, kaldir); kaan.kr.omz.rotation.z = lerp(.18, .05, kaldir);
+  kaan.kr.omz.rotation.x = lerp(-.15, -2.15, kaldir); kaan.kr.omz.rotation.z = lerp(.12, .18, kaldir);
   kaan.kr.dir.rotation.x = lerp(-.25, 0, kaldir);
   kilic.rotation.x = lerp(.3, -.15, kaldir); kilic.rotation.z = 0;
   kaan.kl.omz.rotation.z = -.18; kaan.kl.dir.rotation.x = -.2;
   kaan.bas.rotation.x = lerp(.06, -.05, ease((t - 3.4) / 1));
   kaan.govde.rotation.y = .12 * kaldir;
   const sok = ease((t - 4.9) / .35); // "beni öldüren ses" — gözler büyür
-  if (t < 6.7) ifade(kaan, { kasA: lerp(-.05, -.32, sok), kasY: lerp(0, .022, sok), goz: lerp(1, 1.28, sok) * kirp(t, 1.3), agiz: .08 * sok, bakY: 1, bakX: lerp(0, .3, sok) });
-  else ifade(kaan, { kasA: .32, kasY: -.012, goz: .82 * kirp(t, 1.3), agiz: km * .85, bakY: .6 });
+  if (t < 6.7) ifade(kaan, { kasA: lerp(-.05, -.32, sok), kasY: lerp(0, .022, sok), goz: lerp(1, 1.28, sok) * kirp(t, 1.3), agiz: .08 * sok, bakY: -1, bakX: lerp(0, .3, sok) });
+  else ifade(kaan, { kasA: .32, kasY: -.012, goz: .82 * kirp(t, 1.3), agiz: km * .85, bakY: -.8 });
   kaan.kuyruk.forEach((s, i) => { if (i) s.rotation.x = .12 + Math.sin(t * 2.2 - i * .7) * .06 + kaldir * .08 * Math.sin(t * 9 - i); s.rotation.z = Math.sin(t * 1.6 - i * .5) * .05; });
   parilti.material.opacity = Math.max(0, 1 - Math.abs(t - 8.0) / .18);
-  parilti.scale.setScalar(1 + 3 * parilti.material.opacity);
+  parilti.scale.setScalar(1 + 1.2 * parilti.material.opacity); parilti.material.opacity *= .75;
 
   // KAMERA — kesitler
   const el = (a, b) => [Math.sin(t * a) * b, Math.cos(t * a * 1.3) * b]; // el kamerası titremesi
   let soluk = 0;
   if (t < 3.4) { // 1) alttan çekim: güçlü usta
     const k = ease(t / 3.4); const [sx, sy] = el(1.7, .03);
-    camera.fov = 46; camera.position.set(1.0 + sx, 2.3 + sy, TAP_Z + 9.6 - k * 1.2);
-    camera.lookAt(0, 4.35 + k * .1, TAP_Z + 3.3);
+    camera.fov = 44; camera.position.set(.7 + sx, 1.75 + sy, TAP_Z + 6.9 - k * .7);
+    camera.lookAt(0, 3.75 + k * .08, TAP_Z + 3.3);
   } else if (t < 6.7) { // 2) yakın plan: kahramanın iç sesi
     const k = ease((t - 3.4) / 3.3); const [sx, sy] = el(1.3, .006);
     camera.fov = 30; const d = lerp(1.35, 1.05, k);
-    camera.position.set(.42 + sx, 1.66 + sy, -1.5 - d);
-    camera.lookAt(.02, 1.66, -1.5);
+    camera.position.set(.38 + sx, 1.7 + sy, -1.5 - d);
+    camera.lookAt(.03, 1.68, -1.5);
   } else { // 3) omuz üstü geniş: kılıç kalkar, usta merdivenin tepesinde
     const k = ease((t - 6.7) / 2.5); const [sx, sy] = el(2.1, .02 + .03 * Math.max(0, 1 - Math.abs(t - 7.7) * 2));
-    camera.fov = 42; camera.position.set(lerp(1.7, 1.25, k) + sx, 1.45 + sy, lerp(.4, -.2, k));
-    camera.lookAt(-.25, 2.55, TAP_Z + 2);
+    camera.fov = 50; camera.position.set(lerp(.75, .6, k) + sx, lerp(1.15, 1.25, k) + sy, lerp(2.4, 1.8, k));
+    camera.lookAt(-.35, 2.4, -8);
   }
   camera.updateProjectionMatrix();
 
@@ -548,7 +434,7 @@ window.renderAt = (t) => {
   ].find(s => t >= s[0] && t < s[1]);
   sub.textContent = satir ? satir[2] : ''; sub.className = 'ov' + (satir && satir[3] ? ' ic' : '');
   $('son').style.opacity = clamp((t - 9.2) / .25);
-  $('flas').style.opacity = Math.max(0, .55 - Math.abs(t - 8.0) * 3) ;
+  $('flas').style.opacity = Math.max(0, .22 - Math.abs(t - 8.0) * 2) ;
 
   // ÇİZİM
   post.uniforms.zaman.value = t * 7.31; post.uniforms.soluk.value = soluk;
