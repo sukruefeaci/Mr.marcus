@@ -1,7 +1,7 @@
 // Kırık Mühür — 10 saniyelik örnek bölüm.
 // Kenar çizgili, düz tonlu (cel-shading) 3D tarikat avlusu; her şey kodla üretilir.
 import * as THREE from 'three';
-import { kaanYap, ustaYap } from './karakter.js';
+import { kaanYukle, ustaYukle } from './ubc_karakter.js';
 
 const W = 1080, H = 1920;
 const ENV = await (await fetch('ses/zarf.json')).json();   // ağız senkronu için ses zarfı (30 fps)
@@ -281,17 +281,20 @@ for (let i = 0; i < 6; i++) { const m = mesh(new THREE.CylinderGeometry(.035, .0
 
 // ---------- karakterler (karakter.js) ----------
 const ten = toon('#e8b590');
-const kaan = kaanYap();
-const kilic = new THREE.Group(); kaan.kr.bilek.add(kilic); kilic.position.set(0, -.065, .005);
+const kaan = await kaanYukle();
+// kılıç: dinlenme pozunda sağ elin kavrayışına yerleştirilir, bıçak öne (+z) bakar
+const kilic = new THREE.Group();
 mesh(new THREE.CylinderGeometry(.016, .016, .2, 10), toon('#2a1c18'), 0, .04, 0, kilic);
 mesh(new THREE.BoxGeometry(.16, .025, .05), altin, 0, -.07, 0, kilic);
 mesh(new THREE.SphereGeometry(.025, 10, 8), altin, 0, .15, 0, kilic);
 const bicak = mesh(new THREE.BoxGeometry(.04, .85, .008), toon('#d8e2ea'), 0, -.5, 0, kilic);
 const parilti = mesh(new THREE.SphereGeometry(.035, 10, 8), flat('#ffffff', { transparent: true, opacity: 0 }), 0, -.92, 0, kilic); parilti.castShadow = false;
-kaan.kr.el.yumruk(1);
+{ const el = kaan.kemik('hand_r'); const p = el.getWorldPosition(new THREE.Vector3());
+  kilic.position.set(p.x - .085, p.y - .012, p.z + .005); kilic.rotation.x = -Math.PI / 2; bicak.rotation.y = Math.PI / 2;
+  kaan.sahne.add(kilic); kilic.updateMatrixWorld(true); el.attach(kilic); }
 kaan.root.position.set(0, 0, -1.5); kaan.root.rotation.y = Math.PI; scene.add(kaan.root);
-const usta = ustaYap();
-usta.root.scale.setScalar(1.08);
+const usta = await ustaYukle();
+usta.root.scale.setScalar(1.06);
 usta.root.position.set(0, 2.2, TAP_Z + 3.3); scene.add(usta.root);
 
 
@@ -376,29 +379,27 @@ window.renderAt = (t) => {
 
   // USTA: nefes, işaret hareketi, konuşma
   const um = zarf('usta', t);
-  usta.govde.scale.y = 1 + Math.sin(t * 2.1) * .008;
   const isaret = ease((t - 1.1) / .5) - ease((t - 3.0) / .5);
-  usta.kr.omz.rotation.x = -.75 * isaret; usta.kr.omz.rotation.z = .1 + .28 * isaret; usta.kr.dir.rotation.x = -.35 * isaret; usta.kr.el.yumruk(.35 * (1 - isaret));
-  usta.kl.omz.rotation.z = -.08; usta.kl.omz.rotation.x = .35; usta.kl.dir.rotation.x = -.5; usta.kl.el.yumruk(.6); // sol kol arkada
-  usta.bas.rotation.x = -.12 + Math.sin(t * 6) * um * .03; usta.bas.rotation.y = .06;
-  usta.root.rotation.y = 0;
-  ifade(usta, { kasA: .28, kasY: -.008, goz: .78 * kirp(t, .4), agiz: um * .9, bakY: 1 });
+  usta.poz({
+    r: { asagi: lerp(1.25, .95, isaret), ileri: .85 * isaret, dirsek: lerp(.15, .05, isaret), yumruk: lerp(.55, .2, isaret) },
+    l: { asagi: 1.28, ileri: -.12, dirsek: .2, yumruk: .6 },
+    egil: Math.sin(t * 2.1) * .012, basX: .16 + Math.sin(t * 6) * um * .025, basY: .04,
+  });
+  ifade(usta, { kasA: .3, agiz: um });
 
   // KAAN
   const km = zarf('kahraman', t);
-  kaan.govde.scale.y = 1 + Math.sin(t * 2.6) * .01;
   const kaldir = ease((t - 7.15) / .55);
-  kaan.kr.omz.rotation.x = lerp(-.15, -2.15, kaldir); kaan.kr.omz.rotation.z = lerp(.12, .18, kaldir);
-  kaan.kr.dir.rotation.x = lerp(-.25, 0, kaldir);
-  kilic.rotation.x = lerp(.3, -.15, kaldir); kilic.rotation.z = 0;
-  kaan.kl.omz.rotation.z = -.18; kaan.kl.dir.rotation.x = -.2;
-  kaan.bas.rotation.x = lerp(.06, -.05, ease((t - 3.4) / 1));
-  kaan.govde.rotation.y = .12 * kaldir;
-  const sok = ease((t - 4.9) / .35); // "beni öldüren ses" — gözler büyür
-  if (t < 6.7) ifade(kaan, { kasA: lerp(-.05, -.32, sok), kasY: lerp(0, .022, sok), goz: lerp(1, 1.28, sok) * kirp(t, 1.3), agiz: .08 * sok, bakY: -1, bakX: lerp(0, .3, sok) });
-  else ifade(kaan, { kasA: .32, kasY: -.012, goz: .82 * kirp(t, 1.3), agiz: km * .85, bakY: -.8 });
-  kaan.kuyruk.forEach((s, i) => { if (i) s.rotation.x = .12 + Math.sin(t * 2.2 - i * .7) * .06 + kaldir * .08 * Math.sin(t * 9 - i); s.rotation.z = Math.sin(t * 1.6 - i * .5) * .05; });
-  parilti.material.opacity = Math.max(0, 1 - Math.abs(t - 8.0) / .18);
+  const sok = ease((t - 4.9) / .35); // "beni öldüren ses": kaşlar kalkar
+  kaan.poz({
+    r: { asagi: lerp(1.25, 1.5, kaldir), ileri: lerp(.05, 1.45, kaldir), dirsek: lerp(.2, .05, kaldir), yumruk: 1.25, ic: -.4 * kaldir },
+    l: { asagi: 1.3, ileri: -.05, dirsek: .25, yumruk: lerp(.4, .9, kaldir) },
+    egil: Math.sin(t * 2.6) * .015 - .03 * kaldir, govdeDon: -.12 * kaldir,
+    basX: lerp(-.06, -.12, ease((t - 3.4) / 1)), basY: 0,
+  });
+  if (t < 6.7) ifade(kaan, { kasA: lerp(-.05, -.35, sok), kasY: lerp(0, .02, sok), agiz: .12 * sok });
+  else ifade(kaan, { kasA: .35, agiz: km * .9 });
+  parilti.visible = false;
   parilti.scale.setScalar(1 + 1.2 * parilti.material.opacity); parilti.material.opacity *= .75;
 
   // KAMERA — kesitler

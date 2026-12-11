@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><body style="margin:0">
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js", "three/addons/": "/ornek/wuxia/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { kaanYukle, ustaYukle } from '/ornek/wuxia/ubc_karakter.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1600, 900); document.body.append(r.domElement); r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color('#8fb8e8');
+s.add(new THREE.HemisphereLight('#fff', '#998', 1.6)); const d = new THREE.DirectionalLight('#fff', 2.2); d.position.set(-2, 4, 3); s.add(d);
+const k1 = await kaanYukle(), k2 = await kaanYukle(), u = await ustaYukle(), u2 = await ustaYukle();
+k1.root.position.x = -1.5; k2.root.position.x = -.5; u.root.position.x = .5; u2.root.position.x = 1.5;
+[k1, k2, u, u2].forEach(c => s.add(c.root));
+k1.poz({ l: { yumruk: 0 }, r: { yumruk: 0 } }); k2.poz({ r: { ileri: 1.5, yumruk: 1.25 }, l: { ileri: .4, dirsek: 1 } }); k2.ifade({ agiz: 1, kasA: -.35, kasY: .02 });
+u.poz({ basX: .15, l: { yumruk: 0 }, r: { yumruk: 0 } }); window.bilgi = []; u.ifade({ kasA: .3, agiz: .6 }); u2.poz({ r: { asagi: .95, ileri: .85 } });
+u2.root.rotation.y = -.8;
+const c = new THREE.PerspectiveCamera(30, 16 / 9, .01, 100); c.position.set(0, 1.2, 6.2); c.lookAt(0, 1, 0);
+r.setScissorTest(true); r.setViewport(0, 0, 1000, 900); r.setScissor(0, 0, 1000, 900); c.aspect = 1000 / 900; c.updateProjectionMatrix(); r.render(s, c);
+const c2 = new THREE.PerspectiveCamera(30, 600 / 450, .01, 100);
+c2.position.set(-.5, 1.67, .55); c2.lookAt(-.5, 1.66, 0); r.setViewport(1000, 450, 600, 450); r.setScissor(1000, 450, 600, 450); r.render(s, c2);
+c2.position.set(.5, 1.66, .6); c2.lookAt(.5, 1.64, 0); r.setViewport(1000, 0, 600, 450); r.setScissor(1000, 0, 600, 450); r.render(s, c2);
+{ const sk = k2.sk; const bad = []; sk.skeleton.bones.forEach(b => { const p = b.getWorldPosition(new THREE.Vector3()); if (p.length() > 4) bad.push(b.name); });
+  const names = new Set(); const si = sk.geometry.attributes.skinIndex; for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) names.add(sk.skeleton.bones[si.getComponent(i, k)].name);
+  console.log('uzak kemik', bad.join(','), '| ağda kullanılan kemik sayısı', names.size, [...names].filter(n => /thumb|index/.test(n)).join(',')); }
+window.hazir = true;
+</script></body></html>

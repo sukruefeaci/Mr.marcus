@@ -12,7 +12,7 @@ p.on('console', m => console.log('[sayfa]', m.text())); p.on('pageerror', e => c
 await p.route('http://yerel/**', r => {
   const f = path.join(KOK, decodeURIComponent(new URL(r.request().url()).pathname));
   if (!f.startsWith(KOK) || !fs.existsSync(f)) return r.fulfill({ status: 404 });
-  r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'application/octet-stream' });
+  r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || (f.endsWith('.png') ? 'image/png' : f.endsWith('.gltf') ? 'model/gltf+json' : 'application/octet-stream') });
 });
 await p.goto('http://yerel/ornek/wuxia/index.html');
 await p.waitForFunction(() => window.hazir === true, null, { timeout: 120000 });

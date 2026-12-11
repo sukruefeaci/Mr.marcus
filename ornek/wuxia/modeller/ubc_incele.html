@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><body style="margin:0">
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js", "three/addons/": "/ornek/wuxia/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1600, 900); document.body.append(r.domElement); r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color('#8fb8e8');
+s.add(new THREE.HemisphereLight('#fff', '#998', 1.6)); const d = new THREE.DirectionalLight('#fff', 2.2); d.position.set(-2, 4, 3); s.add(d);
+const L = new GLTFLoader(); const B = '/ornek/wuxia/modeller/ubc/';
+const g = await L.loadAsync(B + 'Superhero_Male_FullBody.gltf'); s.add(g.scene); g.scene.updateMatrixWorld(true);
+const out = [];
+g.scene.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); out.push(`mesh ${o.name} skinned=${o.isSkinnedMesh} verts=${o.geometry.attributes.position.count} box=${b.min.toArray().map(v=>v.toFixed(3))} .. ${b.max.toArray().map(v=>v.toFixed(3))} mat=${o.material.name}`); } });
+const P = n => { const o = g.scene.getObjectByName(n); const v = o.getWorldPosition(new THREE.Vector3()); return n + ' ' + v.toArray().map(x => x.toFixed(3)).join(','); };
+for (const n of ['root','pelvis','spine_01','spine_03','neck_01','Head','clavicle_l','upperarm_l','lowerarm_l','hand_l','upperarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l']) out.push(P(n));
+const ul = g.scene.getObjectByName('upperarm_l'); out.push('upperarm_l quat ' + ul.quaternion.toArray().map(x=>x.toFixed(3)) + ' child ' + ul.children.map(c=>c.name+':'+c.position.toArray().map(x=>x.toFixed(3))));
+const hd = g.scene.getObjectByName('Head'); out.push('Head worldQuat ' + hd.getWorldQuaternion(new THREE.Quaternion()).toArray().map(x=>x.toFixed(3)));
+const fm = []; g.scene.traverse(o => { if (o.isSkinnedMesh) fm.push(o); }); out.push('meshworld scale ' + fm[0].matrixWorld.elements.map(x=>x.toFixed(2)).join(' '));
+for (const h of ['Hair_Long', 'Hair_Buns', 'Hair_Beard']) { const hg = await L.loadAsync(B + 'sac/' + h + '.gltf'); hg.scene.position.x = 0; }
+// görünüm: tam boy + yüz yakın
+const c = new THREE.PerspectiveCamera(30, 16/9, .01, 100);
+const hb = new THREE.Box3().setFromObject(g.scene); const H = hb.max.y;
+c.position.set(0, H*.55, H*2.6); c.lookAt(0, H*.5, 0);
+r.setScissorTest(true);
+r.setViewport(0,0,800,900); r.setScissor(0,0,800,900); c.aspect = 800/900; c.updateProjectionMatrix(); r.render(s, c);
+const hp = hd.getWorldPosition(new THREE.Vector3()); const c2 = new THREE.PerspectiveCamera(30, 800/900, .01, 100); c2.position.set(hp.x, hp.y + H*.06, hp.z + H*.35); c2.lookAt(hp.x, hp.y + H*.06, hp.z);
+r.setViewport(800,0,800,900); r.setScissor(800,0,800,900); r.render(s, c2);
+console.log(out.join('\n')); window.hazir = true;
+</script></body></html>
