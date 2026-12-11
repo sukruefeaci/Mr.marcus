@@ -65,6 +65,6 @@ await sesIs;
 // 4) birleştir + altyazı yak + ses
 fs.writeFileSync(path.join(IS, 'liste.txt'), dilimler.map((_, i) => `file '${dilimAd(i)}'`).join('\n'));
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(IS, 'liste.txt'), '-ss', String(bas), '-i', path.join(IS, 'ses.wav'),
-  '-vf', `ass=${path.join(IS, 'altyazi.ass')}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
+  '-vf', `ass=${path.join(IS, 'altyazi.ass')}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-tune', 'animation', '-pix_fmt', 'yuv420p',
   '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', CIKIS], { stdio: 'inherit' });
 console.log(`bitti: ${CIKIS}  (${((Date.now() - t0) / 60000).toFixed(1)} dk, ${(TOPLAM / ((Date.now() - t0) / 1000)).toFixed(2)} kare/sn)`);

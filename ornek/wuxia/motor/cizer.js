@@ -40,7 +40,7 @@ export function cizerKur({ W = 1920, H = 1080, kenar = 'mrt', msaa = 0, golge = 
         vec3 ani=mix(vec3(l),vec3(.55,.62,.75)*l*1.3,.6); c=mix(c,ani,soluk);
         c=mix(c,vec3(.10,.08,.09),e*.92);
         vec2 v=vUv-.5; c*=1.-dot(v*vec2(1.,.8),v*vec2(1.,.8))*.6;
-        c+=(h(vUv*vec2(${W}.,${H}.)+zaman)-.5)*.04;
+        c+=(h(vUv*vec2(${W}.,${H}.))-.5)*.03;
         c*=1.-kararma;
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>

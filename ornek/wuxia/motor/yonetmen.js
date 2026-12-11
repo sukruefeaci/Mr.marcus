@@ -209,8 +209,8 @@ export class Yonetmen {
     for (const k of this.kartlar) {
       if (k.tip === 'rozet') { s += `Dialogue: 2,${z(k.t0)},${z(k.t1)},Rozet,,0,0,0,,{\\fad(300,300)}${k.dizi}  |  ${k.bolum}\n`; s += `Dialogue: 2,${z(k.t0)},${z(k.t1)},Marka,,0,0,0,,{\\fad(300,300)}${k.marka}\n`; }
       if (k.tip === 'baslik') { s += `Dialogue: 3,${z(k.t0)},${z(k.t1)},Baslik,,0,0,0,,{\\fad(400,500)\\pos(${W / 2},${H * .45})}${k.dizi}\n`; s += `Dialogue: 3,${z(k.t0)},${z(k.t1)},Alt,,0,0,0,,{\\fad(400,500)\\pos(${W / 2},${H * .58})}${k.alt}\n`;
-        if (k.marka) s += `Dialogue: 3,${z(k.t0)},${z(k.t1)},Alt,,0,0,0,,{\\fad(400,500)\\pos(${W / 2},${H * .9})\\fs${Math.round(H * .022)}\\c&HDDDDDD&}${k.marka}\n`; }
-      if (k.tip === 'son') { s += `Dialogue: 4,${z(k.t0)},${z(k.t1)},Baslik,,0,0,0,,{\\fad(300,0)\\pos(${W / 2},${H * .47})\\fs${Math.round(H * .09)}}${k.metin}\n`; if (k.alt) s += `Dialogue: 4,${z(k.t0)},${z(k.t1)},Alt,,0,0,0,,{\\fad(500,0)\\pos(${W / 2},${H * .58})}${k.alt}\n`; }
+        if (k.marka) s += `Dialogue: 3,${z(k.t0)},${z(k.t1)},Alt,,0,0,0,,{\\fad(400,500)\\pos(${W / 2},${H * .66})\\fs${Math.round(H * .022)}\\c&HDDDDDD&}${k.marka}\n`; }
+      if (k.tip === 'son') { s += `Dialogue: 4,${z(k.t0)},${z(k.t1)},Baslik,,0,0,0,,{\\fad(300,0)\\pos(${W / 2},${H * .7})\\fs${Math.round(H * .09)}}${k.metin}\n`; if (k.alt) s += `Dialogue: 4,${z(k.t0)},${z(k.t1)},Alt,,0,0,0,,{\\fad(500,0)\\pos(${W / 2},${H * .79})}${k.alt}\n`; }
     }
     return s;
   }
