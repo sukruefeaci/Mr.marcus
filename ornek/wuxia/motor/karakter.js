@@ -23,6 +23,8 @@ const gltfYukle = ad => { if (!onbellek.has(ad)) onbellek.set(ad, loader.loadAsy
 const resimler = new Map();
 const resimYukle = ad => { if (!resimler.has(ad)) resimler.set(ad, new Promise((ok, red) => { const i = new Image(); i.onload = () => ok(i); i.onerror = red; i.src = B + ad; })); return resimler.get(ad); };
 
+let gozDok = null;
+const gozDokusu = () => gozDok || (gozDok = new THREE.TextureLoader().loadAsync(B + 'T_Eye_Brown.png').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; }));
 // tüm saç malzemelerinin paylaştığı zaman (rüzgâr salınımı)
 export const ortak = { zaman: { value: 0 }, ruzgar: { value: 1 } };
 
@@ -564,10 +566,16 @@ function gozKur(gozler, bas, kok, ten, bd) {
     const pivot = new THREE.Group(); pivot.position.copy(mrk); top.position.set(0, 0, 0);
     pivot.add(top); kok.add(pivot); pivot.updateMatrixWorld(true); bas.attach(pivot);
     // göz kapağı: göz küresinden biraz büyük ön yarım küre kabuğu, yukarıdan aşağı kapanır
-    const r = Math.max(yar.x, yar.y) * .5 * 1.12, kapaklar = [];
+    // kapak yarıçapı: gözün merkezden en uzak noktası + pay (göz küresi tam küre olmayabilir)
+    let rmax = 0; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (Math.sign(v.x) === s) rmax = Math.max(rmax, v.distanceTo(mrk)); }
+    const r = rmax + .0022, kapaklar = [];
     for (let k = 0; k <= 8; k++) { const th = lerp(.3, .98, k / 8) * Math.PI;
-      kapaklar.push(new THREE.SphereGeometry(r, 20, 10, 0, Math.PI, 0, th)); }
-    const kap = new THREE.Mesh(kapaklar[0], tenMat(ten.kapak)); const kg = new THREE.Group(); kg.position.set(mrk.x, mrk.y + .0005, mrk.z - .002); kg.add(kap); kok.add(kg); kg.updateMatrixWorld(true); bas.attach(kg);
+      const g = new THREE.SphereGeometry(r, 20, 12, 0, Math.PI, 0, th), p = g.attributes.position, c = new Float32Array(p.count * 3);
+      // kapak kenarında koyu kirpik çizgisi
+      for (let i = 0; i < p.count; i++) { const a = Math.acos(Math.max(-1, Math.min(1, p.getY(i) / r))), kir = a > th - .2 ? 1 : 0;
+        const col = kir ? [.12, .08, .07] : [1, 1, 1]; c.set(col, i * 3); }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3)); kapaklar.push(g); }
+    const kap = new THREE.Mesh(kapaklar[0], tenMat(ten.kapak, { vertexColors: true })); const kg = new THREE.Group(); kg.position.set(mrk.x, mrk.y + .0005, mrk.z - .002); kg.add(kap); kok.add(kg); kg.updateMatrixWorld(true); bas.attach(kg);
     sonuc.push({ pivot, kap, kapaklar, acik: 2 });
   }
   gozler.visible = false;
@@ -606,8 +614,8 @@ export async function karakterKur(tanim) {
   const ten = { ...(o.ten || {}) };
   const td = await tenDokusu(bd, ten, nok, uvAt);
   govde.material = tenMat(ten.renk || '#ffffff', { map: td.tex });
-  ten.kapak = td.renk.multiply(new THREE.Color(ten.renk || '#ffffff'));
-  gozler.material = toon('#ffffff', { map: (() => { const t = new THREE.TextureLoader().load(B + 'T_Eye_Brown.png'); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; })() });
+  ten.kapak = td.renk.multiply(new THREE.Color(ten.renk || '#ffffff')).multiplyScalar(.82);
+  gozler.material = toon('#ffffff', { map: await gozDokusu() });
   const kasO = o.kas || {};
   kaslar.material = toon(kasO.renk || '#2a1e18');
 
@@ -617,7 +625,7 @@ export async function karakterKur(tanim) {
     liste.forEach(m => {
       const bones = m.skeleton.bones.map(b => govde.skeleton.getBoneByName(b.name));
       m.bind(new THREE.Skeleton(bones, m.skeleton.boneInverses), m.bindMatrix);
-      m.material = sacMalzeme(sc.renk, sc.salin ?? (/Long/.test(sc.model) ? 1 : 0)); m.frustumCulled = false; m.castShadow = true;
+      m.material = sacMalzeme(sc.renk, sc.salin ?? (/Long/.test(sc.model) ? 1 : 0)); m.frustumCulled = false; m.castShadow = false;
       if (sc.olcek) m.scale.setScalar(sc.olcek);
       govde.parent.add(m);
     });
@@ -657,6 +665,7 @@ export async function karakterKur(tanim) {
   if (o.boy) P.root.scale.setScalar(o.boy);
 
   // ---------- poz ----------
+  P.kemik = n => govde.skeleton.getBoneByName(n);
   const dinlen = new Map(), dunya = new Map();
   for (const b of govde.skeleton.bones) { dinlen.set(b, b.quaternion.clone()); dunya.set(b, b.getWorldQuaternion(new THREE.Quaternion())); }
   const tmp = new THREE.Quaternion(), e = new THREE.Euler();
@@ -666,26 +675,65 @@ export async function karakterKur(tanim) {
     b.quaternion.copy(dinlen.get(b)).multiply(W.clone().invert().multiply(tmp).multiply(W));
   };
   const parmaklar = ['index', 'middle', 'ring', 'pinky'], durus = o.durus || {};
+  // --- kol IK hazırlığı (model uzayında: kök dönüşü/ölçeği hariç) ---
+  const kokQ = new THREE.Quaternion(), tq = new THREE.Quaternion(), tq2 = new THREE.Quaternion(), m3 = new THREE.Matrix4(), m4 = new THREE.Matrix4();
+  const IK = {};
+  for (const s of ['l', 'r']) {
+    const u = P.kemik('upperarm_' + s), l = P.kemik('lowerarm_' + s), h = P.kemik('hand_' + s);
+    const pu = u.getWorldPosition(V()), pl = l.getWorldPosition(V()), ph = h.getWorldPosition(V());
+    IK[s] = { u, l, L1: pu.distanceTo(pl), L2: pl.distanceTo(ph), d0: pl.clone().sub(pu).normalize(), b0: (() => { const d = pl.clone().sub(pu).normalize(); return V(0, 0, 1).addScaledVector(d, -d.z).normalize(); })() };
+  }
+  const g3 = P.kemik('spine_03');
+  // tüm hesap "kök hizalı dünya" çerçevesinde: dünya konumları kökün dönüşüyle geri çevrilir (ölçek yok)
+  const kokTers = () => P.root.getWorldQuaternion(kokQ).invert();
+  const cer = w => w.applyQuaternion(kokTers());
+  const gogusten = (ofs, yon = false) => {
+    const rel = kokTers().multiply(g3.getWorldQuaternion(tq)).multiply(dunya.get(g3).clone().invert());
+    const v = V(...ofs).applyQuaternion(rel); if (yon) return v;
+    return cer(g3.getWorldPosition(V())).add(v); };
+  const ikCoz = (s, k) => {
+    const A = IK[s], sg = s === 'l' ? 1 : -1;
+    const S = cer(A.u.getWorldPosition(V())), T = gogusten(k.el), pole = gogusten(k.dirsekYon || [sg * 1, -.55, -.55], true).normalize();
+    const D = T.clone().sub(S), d = Math.min(Math.max(D.length(), .05), (A.L1 + A.L2) * .999), Dn = D.normalize();
+    const a = (A.L1 * A.L1 - A.L2 * A.L2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, A.L1 * A.L1 - a * a));
+    const pp = pole.clone().addScaledVector(Dn, -pole.dot(Dn)).normalize(), E = S.clone().addScaledVector(Dn, a).addScaledVector(pp, hh);
+    const d1 = E.clone().sub(S).normalize(), Tn = S.clone().addScaledVector(Dn, d), b1 = Tn.clone().sub(E); b1.addScaledVector(d1, -b1.dot(d1));
+    if (b1.lengthSq() < 1e-8) b1.copy(pp).negate(); b1.normalize();
+    const c0 = V().crossVectors(A.d0, A.b0), c1 = V().crossVectors(d1, b1);
+    m3.makeBasis(A.d0, A.b0, c0); m4.makeBasis(d1, b1, c1); m4.multiply(m3.transpose());
+    const R = new THREE.Quaternion().setFromRotationMatrix(m4);
+    const yeniW = P.root.getWorldQuaternion(new THREE.Quaternion()).multiply(R).multiply(dunya.get(A.u));
+    const ebeW = A.u.parent.getWorldQuaternion(tq2);
+    A.u.quaternion.copy(ebeW.invert().multiply(yeniW));
+    A.u.updateMatrixWorld(true);
+    const ic = Math.acos(Math.max(-1, Math.min(1, (A.L1 * A.L1 + A.L2 * A.L2 - d * d) / (2 * A.L1 * A.L2))));
+    don('lowerarm_' + s, 0, -sg * (Math.PI - ic), 0);
+  };
   P.poz = (p = {}) => {
     for (const [b, q] of dinlen) b.quaternion.copy(q);
-    for (const s of ['l', 'r']) {
-      const k = p[s] || {}, sg = s === 'l' ? 1 : -1;
-      don('upperarm_' + s, -(k.ileri ?? 0), sg * (k.ic ?? 0), -sg * (k.asagi ?? 1.22));
-      don('lowerarm_' + s, 0, -sg * (k.dirsek ?? .25), 0);
-      don('hand_' + s, k.bukX ?? 0, 0, -sg * (k.bilek ?? 0));
-      const c = k.yumruk ?? .35, tut = k.tut ?? 0;
-      parmaklar.forEach((f, fi) => { for (let j = 1; j <= 3; j++) don(`${f}_0${j}_${s}`, 0, 0, -sg * (c + tut * (fi * .05)) * (j === 1 ? 1.1 : j === 2 ? 1.35 : 1.0)); });
-      don('thumb_01_' + s, 0, -sg * (c * .4 + tut * .35), 0); don('thumb_02_' + s, 0, 0, -sg * (c * .6 + tut * .3)); don('thumb_03_' + s, 0, 0, -sg * (c * .5 + tut * .4));
-      const b = p.bacak?.[s] || {};
-      don('thigh_' + s, -(b.ileri ?? 0), 0, sg * (b.yan ?? 0)); don('calf_' + s, b.diz ?? 0, 0, 0); don('foot_' + s, b.ayak ?? 0, 0, 0);
-    }
     don('pelvis', 0, p.kalcaDon ?? 0, 0);
     don('spine_01', (durus.egil ?? 0) * .3, 0, 0);
     don('spine_02', (p.egil ?? 0) + (durus.egil ?? 0) * .4, p.govdeDon ?? 0, p.yanaEgil ?? 0);
     don('spine_03', (durus.egil ?? 0) * .3, 0, 0);
     don('neck_01', (durus.boyun ?? 0), 0, 0);
     don('Head', (p.basX ?? 0) - (durus.boyun ?? 0) * .5, p.basY ?? 0, p.basZ ?? 0);
+    const ikVar = (p.l && p.l.el) || (p.r && p.r.el); if (ikVar) P.root.updateMatrixWorld(true);
+    for (const s of ['l', 'r']) {
+      const k = p[s] || {}, sg = s === 'l' ? 1 : -1;
+      if (k.el) ikCoz(s, k);
+      else { don('upperarm_' + s, -(k.ileri ?? 0), sg * (k.ic ?? 0), -sg * (k.asagi ?? 1.22)); don('lowerarm_' + s, 0, -sg * (k.dirsek ?? .25), 0); }
+      don('hand_' + s, k.bukX ?? 0, sg * (k.bukY ?? 0), -sg * (k.bilek ?? 0));
+      const c = k.yumruk ?? .35, tut = k.tut ?? 0;
+      parmaklar.forEach((f, fi) => { const cc = f === 'index' && k.isaret ? 0 : c; for (let j = 1; j <= 3; j++) don(`${f}_0${j}_${s}`, 0, 0, -sg * (cc + tut * (fi * .05)) * (j === 1 ? 1.1 : j === 2 ? 1.35 : 1.0)); });
+      don('thumb_01_' + s, 0, -sg * (c * .4 + tut * .35), 0); don('thumb_02_' + s, 0, 0, -sg * (c * .6 + tut * .3)); don('thumb_03_' + s, 0, 0, -sg * (c * .5 + tut * .4));
+      const b = p.bacak?.[s] || {};
+      don('thigh_' + s, -(b.ileri ?? 0), 0, sg * (b.yan ?? 0)); don('calf_' + s, b.diz ?? 0, 0, 0); don('foot_' + s, b.ayak ?? 0, 0, 0);
+    }
   };
+  // anlık kemik dönüşleri (pozlar arası küresel karışım için)
+  const kemikList = govde.skeleton.bones;
+  P.anlik = () => kemikList.map(b => b.quaternion.clone());
+  P.karistir = (A, Bq, k) => kemikList.forEach((b, i) => b.quaternion.slerpQuaternions(A[i], Bq[i], k));
   // ifade: agiz (0-1 çene), visem {yuv, gen}, gul, kasA (+çatık / -kalkık), kasU (üzgün), kirp (0 açık - 1 kapalı), bak {x,y}
   P.ifade = (f = {}) => {
     const a = Math.min(1, f.agiz || 0), yv = f.yuv || 0, gl2 = f.gul || 0;
@@ -698,11 +746,12 @@ export async function karakterKur(tanim) {
     const kirp = Math.min(1, Math.max(0, (f.kirp || 0) + (durus.kapak || 0) + Math.max(0, f.kasA || 0) * .25));
     const bk = f.bak || {};
     for (const g of gozlerK) { const i = Math.round(kirp * 8); if (g.acik !== i) { g.kap.geometry = g.kapaklar[i]; g.acik = i; }
-      g.pivot.rotation.set(-(bk.y || 0) * .35, (bk.x || 0) * .45, 0); }
+      g.pivot.rotation.set(-(bk.y || 0) * .22, (bk.x || 0) * .3, 0); }
   };
-  P.kemik = n => govde.skeleton.getBoneByName(n);
   P.sahne = sahne;
   P.poz({}); P.ifade({});
+  // karakterler gölge DÜŞÜRÜR ama almaz: yüzde/kıyafette lekeli gölge (acne) olmaz, toon tonlaması temiz kalır
+  P.root.traverse(m => { if (m.isMesh) m.receiveShadow = false; });
   return P;
 }
 
@@ -716,7 +765,9 @@ export function kirpma(t, tohum = 0) {
 // ElevenLabs karakter hizalamasından visem izi: her an için {agiz, yuv, gen}
 const SESLI = { a: [1, 0], e: [.6, 0], 'ı': [.4, 0], i: [.35, 0], o: [.7, .8], 'ö': [.55, .7], u: [.4, 1], 'ü': [.35, .9] };
 export function visemIzi(hiza, zarf) {
-  const ch = hiza.characters, b = hiza.character_start_times_seconds, s = hiza.character_end_times_seconds;
+  // [etiket] içindeki harfler konuşulmaz: atla
+  const ch = [], b = [], s = []; let ic = 0;
+  hiza.characters.forEach((c, i) => { if (c === '[') ic = 1; if (!ic) { ch.push(c); b.push(hiza.character_start_times_seconds[i]); s.push(hiza.character_end_times_seconds[i]); } if (c === ']') ic = 0; });
   return (t, kazanc = 1) => {
     let i = 0; while (i < ch.length && s[i] < t) i++;
     if (i >= ch.length || t < b[0]) return { agiz: 0, yuv: 0 };

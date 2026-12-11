@@ -6,5 +6,5 @@ const b = await chromium.launch(); const p = await b.newPage({ viewport: { width
 p.on('console', m => { if (!/GPU stall/.test(m.text())) console.log(m.text()); }); p.on('pageerror', e => console.log('[hata]', e.message));
 await p.route('http://yerel/**', r => { const f = path.join(KOK, decodeURIComponent(new URL(r.request().url()).pathname));
   if (!fs.existsSync(f)) return r.fulfill({ status: 404 }); r.fulfill({ body: fs.readFileSync(f), contentType: /\.(m?js)$/.test(f) ? 'text/javascript' : f.endsWith('.wasm') ? 'application/wasm' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
-await p.goto('http://yerel' + sayfa); await p.waitForFunction(() => window.hazir, null, { timeout: 120000 });
+await p.goto('http://yerel' + sayfa); await p.waitForFunction(() => window.hazir, null, { timeout: 600000 });
 await p.screenshot({ path: cikti }); await b.close();

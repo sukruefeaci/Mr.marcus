@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body>
+<canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js", "three/addons/": "/ornek/wuxia/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+// Bölüm oynatıcı: ?b=<bölüm klasörü>&w=1920&h=1080&kenar=derinlik|normal&msaa=0|4&golge=2048
+import * as THREE from 'three';
+import { cizerKur } from '/ornek/wuxia/motor/cizer.js';
+import { Yonetmen, clamp } from '/ornek/wuxia/motor/yonetmen.js';
+const q = new URLSearchParams(location.search), bolum = q.get('b') || 'demo', W = +(q.get('w') || 1920), H = +(q.get('h') || 1080);
+const cizer = cizerKur({ W, H, kenar: q.get('kenar') || 'derinlik', msaa: +(q.get('msaa') ?? 0), golge: +(q.get('golge') ?? 2048), tuval: document.getElementById('c') });
+const scene = new THREE.Scene(), yon = new Yonetmen(scene, { W, H }), B = '/ornek/wuxia/bolumler/' + bolum + '/';
+const ses = async id => { const hiza = await (await fetch(B + 'ses/' + id + '.json')).json();
+  let ic = 0, ilk = null, son = 0; hiza.characters.forEach((c, i) => { if (c === '[') ic = 1; if (!ic && c.trim()) { ilk ??= hiza.character_start_times_seconds[i]; son = hiza.character_end_times_seconds[i]; } if (c === ']') ic = 0; });
+  return { dosya: 'ses/' + id + '.mp3', hiza, ilk, son, sure: son + .1 }; };
+const mod = await import(B + 'bolum.js');
+const ctx = (await mod.kur(yon, { scene, ses, THREE, cizer })) || {};
+window.sure = yon.sure();
+window.renderAt = t => {
+  const pl = yon.guncelle(t); ctx.guncelle?.(t, pl);
+  const kar = Math.max(pl.giris ? 1 - clamp((t - pl.t0) / pl.giris) : 0, pl.cikis ? 1 - clamp((pl.t1 - t) / pl.cikis) : 0);
+  cizer.ciz(scene, yon.kamera, t, { soluk: pl.soluk || 0, kararma: kar });
+  return true;
+};
+window.disari = () => ({ ass: yon.ass(), sesler: yon.sesler, sure: yon.sure(), muzik: ctx.muzik || null, efektler: ctx.efektler || [] });
+window.cizer = cizer; window.yon = yon; window.hazir = true;
+</script></body></html>

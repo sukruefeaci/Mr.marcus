@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><body style="margin:0">
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js", "three/addons/": "/ornek/wuxia/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { karakterKur } from '/ornek/wuxia/motor/karakter.js'; import { POZLAR } from '/ornek/wuxia/motor/yonetmen.js'; import { kilicYap, eleVer } from '/ornek/wuxia/motor/esyalar.js';
+const q = new URLSearchParams(location.search); const adlar = (q.get('p') || Object.keys(POZLAR).join(',')).split(','), kim = q.get('k') || 'kaan';
+const W = 1600, H = 900, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.append(r.domElement); r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color('#9fbcd8'); s.add(new THREE.HemisphereLight('#fff', '#a89a88', 1.5)); const d = new THREE.DirectionalLight('#fff', 2.3); d.position.set(-2, 4, 4); s.add(d);
+const tanim = await (await fetch('/ornek/wuxia/karakterler/' + kim + '.json')).json();
+const n = adlar.length, cols = Math.ceil(n / 2), cw = W / cols, ch = H / 2; r.setScissorTest(true);
+const KOL = { asagi: 1.28, ileri: -.04, ic: 0, dirsek: .22, bilek: 0, yumruk: .35 };
+try { for (const [i, ad] of adlar.entries()) {
+  const c = await karakterKur(tanim); if (q.get('kilic')) eleVer(c, kilicYap()); s.add(c.root); const p = POZLAR[ad] || {};
+  c.poz({ ...p, l: { ...KOL, ...(p.l || {}) }, r: { ...KOL, ...(p.r || {}) } }); c.root.updateMatrixWorld(true);
+  const cam = new THREE.PerspectiveCamera(30, cw / ch, .05, 50); cam.position.set(1.6, 1.35, 3.0); cam.lookAt(0, 1.05, 0);
+  const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch; r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); r.render(s, cam); s.remove(c.root);
+}
+} catch (e) { console.log('HATA', e.message, e.stack); }
+window.hazir = true;
+</script></body></html>
