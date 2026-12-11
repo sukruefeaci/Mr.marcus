@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><body style="margin:0;background:#000">
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js", "three/addons/": "/ornek/wuxia/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { karakterKur, ortak } from '/ornek/wuxia/motor/karakter.js';
+const q = new URLSearchParams(location.search), mod = q.get('mod') || 'boy';
+const adlar = (q.get('k') || 'kaan,usta,lin,demir,emre,karaci,sevda,gezgin').split(',');
+const W = 1600, H = 900;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.append(r.domElement); r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color('#9fbcd8');
+s.add(new THREE.HemisphereLight('#fff', '#a89a88', 1.5)); const d = new THREE.DirectionalLight('#fff', 2.3); d.position.set(-2, 4, 4); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -.0004; d.shadow.normalBias = .02; Object.assign(d.shadow.camera, { left: -5, right: 5, top: 3, bottom: -1 }); s.add(d);
+const zemin = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshToonMaterial({ color: '#c9c2b4' })); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; s.add(zemin);
+const K = [];
+for (const [i, ad] of adlar.entries()) { const t = await (await fetch('/ornek/wuxia/karakterler/' + ad + '.json')).json(); const c = await karakterKur(t); c.root.position.x = (i - (adlar.length - 1) / 2) * .82; s.add(c.root); K.push(c); }
+const poz = q.get('poz');
+K.forEach((c, i) => {
+  if (poz === 'hareket') { c.poz({ r: { ileri: 1.3, asagi: 1.2, dirsek: .5, yumruk: 1 }, l: { ileri: -.4, asagi: .9, dirsek: .3 }, bacak: { l: { ileri: .5, diz: .4 }, r: { ileri: -.3, diz: .2 } }, egil: .1, basX: .1 });
+    c.ifade({ agiz: .7, kasA: .5, bak: { x: .5 } }); }
+  else { c.poz({ l: { yumruk: .2 }, r: { yumruk: .2 } }); c.ifade({ agiz: i % 3 === 1 ? .6 : 0, yuv: i % 3 === 2 ? 1 : 0, gul: i === 4 ? 1 : 0, kasA: i === 5 ? .5 : 0, kasU: i === 6 ? 1 : 0, kirp: i === 7 ? .5 : 0 }); }
+});
+ortak.zaman.value = 1.3;
+if (mod === 'boy') {
+  const c = new THREE.PerspectiveCamera(24, W / H, .1, 100); c.position.set(0, 1.0, 9.6); c.lookAt(0, .92, 0); r.render(s, c);
+} else if (mod === 'gogus') {
+  r.setScissorTest(true); const cw = W / 4, ch = H / 2;
+  K.forEach((k, i) => { const x = (i % 4) * cw, y = H - (Math.floor(i / 4) + 1) * ch; const b = k.kemik('spine_03').getWorldPosition(new THREE.Vector3());
+    const cam = new THREE.PerspectiveCamera(30, cw / ch, .01, 50); cam.position.set(b.x + .7, b.y + .25, b.z + 1.1); cam.lookAt(b.x, b.y + .12, b.z); r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); r.render(s, cam); });
+} else {
+  r.setScissorTest(true); const n = K.length, cw = W / 4, ch = H / 2;
+  K.forEach((k, i) => { const x = (i % 4) * cw, y = H - (Math.floor(i / 4) + 1) * ch; const b = k.kemik('Head').getWorldPosition(new THREE.Vector3());
+    const cam = new THREE.PerspectiveCamera(28, cw / ch, .01, 50); const yan = mod === 'yan' ? .35 : 0;
+    cam.position.set(b.x + yan, b.y + .07, b.z + .62); cam.lookAt(b.x, b.y + .045, b.z); r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); r.render(s, cam); });
+}
+window.hazir = true;
+</script></body></html>

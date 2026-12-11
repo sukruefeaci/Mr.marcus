@@ -6,4 +6,13 @@ modeller/*.png
 *.jpg
 ses/karisim.wav
 cikti/
-modeller/ubc/
+modeller/ubc/*
+!modeller/ubc/LISANS.txt
+!modeller/ubc/*.gltf
+!modeller/ubc/*.bin
+!modeller/ubc/T_Superhero_Male_Dark.png
+!modeller/ubc/T_Superhero_Male_Ligh.png
+!modeller/ubc/T_Superhero_Female_Dark_BaseColor.png
+!modeller/ubc/T_Eye_Brown.png
+!modeller/ubc/sac/
+modeller/ubc/sac/*.png

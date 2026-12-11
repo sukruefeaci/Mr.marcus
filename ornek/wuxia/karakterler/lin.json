@@ -1,0 +1,7 @@
+{ "ad": "Lin Ayaz", "rol": "Kaan'ın sınıf arkadaşı, kılıç ustası kız. Kaan'dan şüpheleniyor.", "beden": "kadin", "boy": 1.0, "kilo": -0.2,
+  "yuz": { "cene": -0.2, "burun": -0.4, "dudak": 0.3 },
+  "ten": { "doku": "acik", "renk": "#fff2ea" }, "kas": { "renk": "#2b1d18", "kalinlik": 0.5 },
+  "sac": [{ "model": "Hair_Long", "renk": "#1d1517" }], "sacEk": [{ "tip": "topuz", "renk": "#1d1517", "halka": "#b8d8e8" }],
+  "kiyafet": { "renk": "#f3eef2", "yaka": "#b8485a", "yakaKenar": "#f1d7a8", "icGiysi": "#f7e4e4", "kusak": "#b8485a", "toka": "#7fc4c0",
+    "kivrimRenk": "rgba(180,140,160,.35)", "etekAlt": 0.06, "etekAcil": 0.16, "etekRenk": "#e8b8c0", "etekBant": "#b8485a", "etekKapali": true,
+    "kalin": 0.01, "yenGen": 0.07, "yenBant": "#b8485a", "cizme": "#3a2a2a", "cizmeBoy": 0.25 } }

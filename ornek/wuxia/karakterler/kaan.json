@@ -1,0 +1,7 @@
+{ "ad": "Kaan", "rol": "Kahraman, 18 yaşında öğrenci. Geçmiş hayatına uyanmış.", "beden": "erkek", "boy": 0.97, "kilo": -0.35,
+  "yuz": { "cene": -0.3, "burun": -0.2, "elmacik": 0.3, "dudak": 0.2 },
+  "ten": { "doku": "acik", "renk": "#fff3ea", "parlak": 1.22, "doygun": 0.8 }, "kas": { "renk": "#20160f", "kalinlik": 0.55 },
+  "sac": [{ "model": "Hair_Long", "renk": "#221b1d" }], "sacEk": [{ "tip": "topuz", "renk": "#221b1d", "halka": "#c9a13b" }],
+  "kiyafet": { "renk": "#eef0f2", "yaka": "#1f5f6e", "yakaKenar": "#e2c26a", "icGiysi": "#f4e9dc", "kusak": "#3e2a22",
+    "kivrimRenk": "rgba(140,150,168,.35)", "etekAlt": 0.74, "etekAcil": 0.05, "kalin": 0.012, "yenGen": 0.045, "yenBant": "#1f5f6e",
+    "pantolon": "#3f4350", "pacaBol": 0.045, "cizme": "#1b1b20" } }

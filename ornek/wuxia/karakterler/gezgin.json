@@ -1,0 +1,8 @@
+{ "ad": "Hasır Şapkalı Gezgin", "rol": "Yolda karşılaşılan gizemli kılıç ustası kadın.", "beden": "kadin", "boy": 1.02, "kilo": -0.1,
+  "yuz": { "cene": 0.1, "burun": 0.1, "elmacik": 0.5 },
+  "ten": { "doku": "koyu", "renk": "#ffffff", "parlak": 1.1 }, "kas": { "renk": "#1a1210", "kalinlik": 0.55 },
+  "sac": [{ "model": "Hair_Long", "renk": "#2a1a14" }],
+  "kiyafet": { "renk": "#3b4a6a", "yaka": "#1a2236", "yakaKenar": "#b8b8c8", "icGiysi": "#dad6cc", "kusak": "#1a2236", "toka": "#c9a13b",
+    "kivrimRenk": "rgba(0,0,0,.3)", "etekAlt": 0.45, "etekAcil": 0.08, "kalin": 0.012, "yenGen": 0.03, "yenBant": "#1a2236",
+    "pantolon": "#1f2333", "pacaBol": 0.035, "cizme": "#141210", "cizmeBoy": 0.55,
+    "pelerin": { "renk": "#6a5a44", "alt": 0.55 }, "sapka": { "tip": "hasir", "renk": "#c8a868" } } }

@@ -1,0 +1,7 @@
+{ "ad": "Emre", "rol": "Zayıf, gözlüksüz kitap kurdu öğrenci; Kaan'ın tek dostu.", "beden": "erkek", "boy": 0.93, "kilo": -0.7,
+  "yuz": { "cene": -0.5, "burun": 0.2, "uzun": 0.3, "elmacik": -0.3 },
+  "ten": { "doku": "acik", "renk": "#ffe8da" }, "kas": { "renk": "#3a2418", "kalinlik": 0.5 },
+  "sac": [{ "model": "Hair_SimpleParted", "renk": "#4a2e1e" }],
+  "kiyafet": { "renk": "#8aa0b4", "yaka": "#e9e4d6", "icGiysi": "#e9e4d6", "kusak": "#e9e4d6",
+    "kivrimRenk": "rgba(0,0,40,.22)", "etekAlt": 0.55, "etekAcil": 0.06, "kalin": 0.012, "yenGen": 0.06, "yenBant": "#e9e4d6",
+    "pantolon": "#e9e4d6", "pacaBol": 0.05, "cizme": "#2a2a30", "cizmeBoy": 0.3 } }

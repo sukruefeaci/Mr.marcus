@@ -1,0 +1,8 @@
+{ "ad": "Demir", "rol": "Tarikat kapı muhafızı. İri, az konuşur.", "beden": "erkek", "boy": 1.07, "kilo": 0.85,
+  "yuz": { "cene": 0.6, "burun": 0.3, "genis": 0.5, "elmacik": -0.2 },
+  "ten": { "doku": "koyu", "renk": "#f2d2bc" }, "kas": { "renk": "#120c08", "kalinlik": 0.95 },
+  "sac": [{ "model": "Hair_Buzzed", "renk": "#1a1210" }, { "model": "Hair_Beard", "renk": "#1a1210" }],
+  "kiyafet": { "renk": "#5b4636", "yaka": "#2b211b", "icGiysi": "#8a7a64", "kusak": "#1e1a18", "toka": "#9a8a5a",
+    "kivrimRenk": "rgba(0,0,0,.25)", "etekAlt": 0.62, "etekAcil": 0.04, "kalin": 0.016, "kolBoy": 0.62, "yenGen": 0.0,
+    "pantolon": "#2d2a2e", "pacaBol": 0.03, "cizme": "#18140f", "cizmeBoy": 0.6,
+    "zirh": { "renk": "#4a3524", "kenar": "#9a7a3a" }, "sapka": { "tip": "bant", "renk": "#8a1822" } } }

@@ -1,0 +1,62 @@
+{
+ "ad": "Usta Bozkurt",
+ "rol": "Tarikatın yaşlı ustası. Kaan'ı geçmiş hayatında öldüren ses.",
+ "beden": "erkek",
+ "boy": 1.03,
+ "kilo": 0.1,
+ "durus": {
+  "egil": 0.12,
+  "boyun": 0.08,
+  "kapak": 0.18
+ },
+ "yuz": {
+  "cene": 0.2,
+  "burun": 0.5,
+  "uzun": 0.6,
+  "elmacik": 0.6
+ },
+ "ten": {
+  "doku": "koyu",
+  "renk": "#ffe9dc",
+  "yas": 1
+ },
+ "kas": {
+  "renk": "#d6d6dc",
+  "kalinlik": 0.85
+ },
+ "sac": [
+  {
+   "model": "Hair_Buns",
+   "renk": "#b9b9c2"
+  },
+  {
+   "model": "Hair_Beard",
+   "renk": "#e2e2e8"
+  }
+ ],
+ "kiyafet": {
+  "renk": "#1c1922",
+  "yaka": "#8a1822",
+  "yakaKenar": "#c9a13b",
+  "icGiysi": "#c9a13b",
+  "kusak": "#d1a33a",
+  "nakis": "#c9a13b",
+  "toka": "#1d8a70",
+  "kivrimRenk": "rgba(90,80,110,.55)",
+  "kivrim": 0.045,
+  "etekAlt": 0.03,
+  "etekAcil": 0.2,
+  "etekBant": "#8a1822",
+  "kalin": 0.02,
+  "kolKalin": 0.02,
+  "yenGen": 0.09,
+  "yenBant": "#c9a13b",
+  "cizme": "#111114",
+  "cizmeBoy": 0.2,
+  "sapka": {
+   "tip": "tac",
+   "renk": "#c9a13b",
+   "ikinci": "#e8d8a0"
+  }
+ }
+}

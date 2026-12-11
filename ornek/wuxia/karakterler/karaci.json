@@ -1,0 +1,8 @@
+{ "ad": "Karacı", "rol": "Siyah pelerinli yabancı, mühürü arayan kötü.", "beden": "erkek", "boy": 1.04, "kilo": 0.1,
+  "yuz": { "cene": 0.3, "burun": 0.6, "uzun": 0.3, "elmacik": 0.9 },
+  "ten": { "doku": "koyu", "renk": "#e9e0da" }, "kas": { "renk": "#0a0808", "kalinlik": 0.7 },
+  "sac": [{ "model": "Hair_Long", "renk": "#0c0b10" }],
+  "kiyafet": { "renk": "#2a2230", "yaka": "#55102a", "yakaKenar": "#9a8aa8", "icGiysi": "#111", "kusak": "#111", "toka": "#55102a",
+    "kivrimRenk": "rgba(0,0,0,.4)", "etekAlt": 0.2, "etekAcil": 0.12, "kalin": 0.014, "yenGen": 0.05, "yenBant": "#55102a",
+    "pantolon": "#111014", "cizme": "#0b0b0d", "cizmeBoy": 0.5,
+    "pelerin": { "renk": "#121016", "bant": "#55102a", "alt": 0.12 } } }
