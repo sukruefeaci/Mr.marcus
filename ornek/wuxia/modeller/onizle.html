@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><body style="margin:0">
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js", "three/addons/": "/ornek/wuxia/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1600, 900); document.body.append(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color('#8fb8e8');
+s.add(new THREE.HemisphereLight('#fff', '#998', 1.5)); const d = new THREE.DirectionalLight('#fff', 2.5); d.position.set(-2, 4, 3); s.add(d);
+const c = new THREE.PerspectiveCamera(30, 16 / 9, .1, 100); c.position.set(0, 1.2, 7.5); c.lookAt(0, 1, 0);
+const L = new GLTFLoader(); const D = new DRACOLoader(); D.setDecoderPath('/ornek/wuxia/node_modules/three/examples/jsm/libs/draco/gltf/'); L.setDRACOLoader(D); const info = [];
+const names = ['Michelle', 'Soldier', 'readyplayer.me', 'kira'];
+for (let i = 0; i < 4; i++) {
+  const g = await L.loadAsync(`/ornek/wuxia/modeller/${names[i]}.glb`); const o = g.scene;
+  const b = new THREE.Box3().setFromObject(o); const h = b.max.y - b.min.y; o.scale.setScalar(1.75 / h);
+  const b2 = new THREE.Box3().setFromObject(o); o.position.set(-3 + i * 2 - (b2.min.x + b2.max.x) / 2 + 0, -b2.min.y, 0);
+  s.add(o); info.push(names[i] + ' h=' + h.toFixed(2));
+  o.traverse(m => { if (m.isMesh) info.push('  ' + m.name + ' ' + m.material.type + ' map=' + !!m.material.map); if (m.isBone && /Head$|Hips$|Spine$/.test(m.name)) info.push('  bone ' + m.name); });
+}
+r.render(s, c); console.log(info.join('\n')); window.hazir = true; window.renderAt = () => r.render(s, c);
+</script></body></html>

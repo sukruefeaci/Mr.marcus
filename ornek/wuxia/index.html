@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kırık Mühür — örnek</title>
+<style>
+  @font-face { font-family: Inter; font-weight: 600; src: url(/video/public/fontlar/Inter-600.ttf); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(/video/public/fontlar/Inter-700.ttf); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(/video/public/fontlar/Inter-400.ttf); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Inter, sans-serif; }
+  canvas { position: absolute; inset: 0; }
+  .ov { position: absolute; pointer-events: none; }
+  #title { left: 64px; top: 70px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  #title .ad { font-weight: 600; font-size: 74px; letter-spacing: 10px; }
+  #title .cizgi { width: 300px; height: 4px; background: #d11f2a; margin: 14px 0 18px; }
+  #title .bolum { font-weight: 600; font-size: 34px; letter-spacing: 9px; opacity: .92; }
+  #marka { left: 0; right: 0; bottom: 150px; text-align: center; color: #fff; }
+  #marka .kutu { display: inline-block; background: rgba(255,255,255,.88); color: #1b1b22; border-radius: 22px;
+                 padding: 18px 40px; font-weight: 700; font-size: 40px; letter-spacing: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  #marka .kutu b { color: #d11f2a; }
+  #marka .alt { margin-top: 14px; font-size: 26px; letter-spacing: 1px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  #rozet { left: 26px; top: 30px; }
+  #rozet .ust { display: inline-block; background: rgba(20,20,26,.72); color: #fff; font-weight: 600; font-size: 25px;
+                letter-spacing: 3px; padding: 7px 16px 7px 14px; border-left: 6px solid #d11f2a; }
+  #rozet .alt { display: inline-block; margin-top: 6px; background: rgba(120,120,135,.55); color: #fff; font-weight: 600;
+                font-size: 17px; letter-spacing: 4px; padding: 3px 10px; border-radius: 4px; }
+  #sub { left: 90px; right: 90px; top: 1150px; text-align: center; color: #fff; font-weight: 600; font-size: 50px; line-height: 1.22;
+         text-shadow: -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000, 0 3px 0 #000, 0 -3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 4px 14px rgba(0,0,0,.6); }
+  #sub.ic { font-style: italic; font-weight: 600; }
+  #son { inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+  #son .kucuk { font-weight: 600; font-size: 34px; letter-spacing: 9px; opacity: .85; }
+  #son .cizgi { width: 170px; height: 4px; background: #d11f2a; margin: 16px 0 22px; }
+  #son .buyuk { font-weight: 600; font-size: 66px; letter-spacing: 8px; }
+  #flas { inset: 0; background: #fff; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="flas" class="ov"></div>
+<div id="rozet" class="ov"><div class="ust">KIRIK MÜHÜR &nbsp;|&nbsp; BÖLÜM 1</div><br><div class="alt">MR. MARCUS</div></div>
+<div id="title" class="ov"><div class="ad">KIRIK MÜHÜR</div><div class="cizgi"></div><div class="bolum">BÖLÜM 1</div></div>
+<div id="marka" class="ov"><div class="kutu"><b>M</b>R. MARCUS</div><div class="alt">tarafından hazırlanmıştır</div></div>
+<div id="sub" class="ov"></div>
+<div id="son" class="ov"><div class="kucuk">KIRIK MÜHÜR</div><div class="cizgi"></div><div class="buyuk">1. BÖLÜM SONU</div></div>
+<script type="importmap">{ "imports": { "three": "/ornek/wuxia/node_modules/three/build/three.module.js" } }</script>
+<script type="module" src="sahne.js"></script>
+</body>
+</html>
