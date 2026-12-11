@@ -1,5 +1,5 @@
 // Quaternius "Universal Base Characters" (CC0) modellerini wuxia karakterine çevirir:
-// gövdeye göre biçilen cübbe/yen/pantolon, aynı iskelete bağlanan saç-sakal, kemikle poz,
+// gövde ağından türetilen, iskelete bağlı kumaş kabuğu (cübbe/yen/pantolon), aynı iskelete bağlanan saç-sakal, kemikle poz,
 // ağa eklenen çene/kaş biçim hedefleri (morph) ile ağız senkronu ve ifade.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -33,92 +33,144 @@ function noktalar(sk) {
   return out;
 }
 
-// gövde kemikleri etrafında eliptik kesitlerden cübbe; v≈yükseklik, u=0.5 ön orta
-function govdeKiyafeti(nok, o) {
-  const govdeK = /^(pelvis|spine_0[123]|clavicle_[lr]|neck_01)$/;
-  const yA = o.alt, yB = 1.555, N = 46, SEG = 72;
-  const kesit = [];
-  for (let i = 0; i <= N; i++) {
-    const y = lerp(yA, yB, i / N);
-    let mx = 0, zmin = 1, zmax = -1, say = 0;
-    for (const n of nok) {
-      if (Math.abs(n.p.y - y) > .025) continue;
-      const govde = govdeK.test(n.kemik) || (y < .98 && /^thigh_/.test(n.kemik));
-      if (!govde) continue;
-      mx = Math.max(mx, Math.abs(n.p.x)); zmin = Math.min(zmin, n.p.z); zmax = Math.max(zmax, n.p.z); say++;
-    }
-    kesit.push(say ? { y, rx: mx, zc: (zmin + zmax) / 2, rz: (zmax - zmin) / 2 } : null);
-  }
-  // boşlukları doldur, eteği genişlet, payı ekle, yumuşat
-  const ilkDolu = kesit.findIndex(k => k);
-  for (let i = 0; i <= N; i++) if (!kesit[i]) { let j = i; while (j >= 0 && !kesit[j]) j--; const k = j >= 0 ? kesit[j] : kesit[ilkDolu]; kesit[i] = { ...k, y: lerp(yA, yB, i / N) }; }
-  const bel = o.bel ?? 1.05;
-  for (const k of kesit) {
-    const pay = k.y > 1.38 ? lerp(.018, .006, ss(1.38, 1.555, k.y)) : .022;
-    k.rx += pay; k.rz += pay;
-    if (k.y < bel) { const t = ss(bel, yA, k.y); k.rx = Math.max(k.rx, lerp(k.rx, o.etekR, t)); k.rz = Math.max(k.rz, lerp(k.rz, o.etekR * .85, t)); }
-  }
-  for (let r = 0; r < 3; r++) for (let i = 1; i < N; i++) for (const f of ['rx', 'rz', 'zc']) kesit[i][f] = (kesit[i - 1][f] + kesit[i][f] * 2 + kesit[i + 1][f]) / 4;
-  // geometri
-  const posA = [], uvA = [], idx = [];
-  for (let i = 0; i <= N; i++) {
-    const k = kesit[i], alt = k.y < bel ? ss(bel, bel - .4, k.y) : 0;
-    for (let j = 0; j <= SEG; j++) {
-      const a = Math.PI + j / SEG * Math.PI * 2;
-      const kv = 1 + (o.kivrim ?? .04) * alt * (Math.sin(a * 9) * .7 + Math.sin(a * 5 + 1) * .3);
-      posA.push(Math.sin(a) * k.rx * kv, k.y, k.zc + Math.cos(a) * k.rz * kv); uvA.push(j / SEG, i / N);
-    }
-  }
-  for (let i = 0; i < N; i++) for (let j = 0; j < SEG; j++) { const a = i * (SEG + 1) + j, b = a + SEG + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(posA, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvA, 2));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  // doku
+// ---------- kumaş kabuğu ----------
+// Gövde ağının kıyafet altında kalan üçgenleri kopyalanır, yumuşatılmış normaller boyunca dışa itilir ve
+// aynı iskelete bağlanır: kıyafet gövdeyle birlikte bükülür. Alttaki deri üçgenleri silinir (taşma olmaz).
+const UPX = u => u * 1024;
+function kumasDokusu(o) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const g = cv.getContext('2d');
-  const vy = y => (1 - (y - yA) / (yB - yA)) * 1024;
+  const yA = .8, yB = 1.6, vy = y => (1 - (y - yA) / (yB - yA)) * 1024, ux = a => UPX(.04 + .96 * (.5 + a)); // a: ön ortadan açısal kesir
   g.fillStyle = o.giysi; g.fillRect(0, 0, 1024, 1024);
-  g.strokeStyle = o.kivrimRenk; g.lineWidth = 3;
-  for (let i = 0; i < 46; i++) { const x = (i * 97) % 1024; g.beginPath(); g.moveTo(x, vy(bel - .05)); g.lineTo(x + ((i * 37) % 30 - 15), vy(yA)); g.stroke(); }
-  // çapraz yaka: sol üstte, sağa doğru iner
-  const boyun = 1.54, yakaAlt = bel + .02;
-  if (o.icGiysi) { g.fillStyle = o.icGiysi; g.beginPath(); g.moveTo(512 - 70, vy(boyun)); g.lineTo(512 + 70, vy(boyun)); g.lineTo(512, vy(lerp(boyun, yakaAlt, .45))); g.fill(); }
-  g.fillStyle = o.yaka; const gn = 44;
-  g.beginPath(); g.moveTo(512 + 66, vy(boyun)); g.lineTo(512 + 66 + gn, vy(boyun)); g.lineTo(512 - 60 + gn * .3, vy(yakaAlt)); g.lineTo(512 - 60 - gn * .7, vy(yakaAlt)); g.closePath(); g.fill();
-  g.beginPath(); g.moveTo(512 - 66, vy(boyun)); g.lineTo(512 - 66 - gn, vy(boyun)); g.lineTo(512 - 6, vy(lerp(boyun, yakaAlt, .55))); g.lineTo(512 + 14, vy(lerp(boyun, yakaAlt, .44))); g.closePath(); g.fill();
-  if (o.nakis) { g.strokeStyle = o.nakis; g.lineWidth = 6; for (const s of [-1, 1]) { g.beginPath(); g.arc(512 + s * 175, vy(1.33), 48, 0, Math.PI * 1.5); g.stroke(); g.beginPath(); g.arc(512 + s * 175, vy(1.33), 26, Math.PI, Math.PI * 2.6); g.stroke(); } }
-  g.fillStyle = o.kusak; g.fillRect(0, vy(bel + .06), 1024, vy(bel - .06) - vy(bel + .06));
-  g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, vy(bel + .06), 1024, 5); g.fillRect(0, vy(bel - .06) - 5, 1024, 5);
-  if (o.etekBant) { g.fillStyle = o.etekBant; g.fillRect(0, vy(yA + .08), 1024, vy(yA) - vy(yA + .08)); }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const m = new THREE.Mesh(geo, toon('#ffffff', { map: tex, side: THREE.DoubleSide }));
-  m.castShadow = m.receiveShadow = true;
-  return { mesh: m, bel };
+  // kumaş kırışıkları (yumuşak, gövdenin alt yarısında)
+  g.lineCap = 'round';
+  for (let i = 0; i < 70; i++) { const x = 40 + (i * 131) % 984, y0 = vy(1.2 + (i % 5) * .04);
+    g.strokeStyle = o.kivrimRenk; g.lineWidth = 2 + (i % 3); g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 14, (y0 + 1024) / 2, x + ((i * 37) % 26 - 13), 1024); g.stroke(); }
+  // yen şeridi (u<0.03): üstten bileğe, bilekte kenar bandı
+  g.fillStyle = o.giysi; g.fillRect(0, 0, 32, 1024);
+  g.fillStyle = o.yenBant; g.fillRect(0, 1024 * .9, 32, 1024 * .1);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 1024 * .9, 32, 4);
+  // iç giysi üçgeni + çapraz yaka (sol üstte, sağa iner)
+  const bel = o.bel, boyun = 1.5, ust = 1.6, gn = UPX(.045);
+  if (o.icGiysi) { g.fillStyle = o.icGiysi; g.beginPath(); g.moveTo(ux(-.065), vy(ust)); g.lineTo(ux(.065), vy(ust)); g.lineTo(ux(0), vy(lerp(boyun, bel, .42))); g.fill(); }
+  g.fillStyle = o.yaka;
+  g.beginPath(); g.moveTo(ux(.06), vy(ust)); g.lineTo(ux(.06) + gn, vy(ust)); g.lineTo(ux(-.07) + gn * .35, vy(bel)); g.lineTo(ux(-.07) - gn * .65, vy(bel)); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(ux(-.06), vy(ust)); g.lineTo(ux(-.06) - gn, vy(ust)); g.lineTo(ux(0) - gn * .1, vy(lerp(boyun, bel, .55))); g.lineTo(ux(0) + gn * .45, vy(lerp(boyun, bel, .47))); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(ux(.06), vy(ust)); g.lineTo(ux(-.07) - gn * .65, vy(bel)); g.stroke();
+  if (o.yakaKenar) { g.strokeStyle = o.yakaKenar; g.lineWidth = 5; g.beginPath(); g.moveTo(ux(.06) + gn, vy(ust)); g.lineTo(ux(-.07) + gn * .35, vy(bel)); g.stroke(); }
+  // boyun kenarı: yaka renginde şerit
+  for (const [a0, a1] of [[-.11, .11], [.4, .5], [-.5, -.4]]) { g.fillStyle = o.yaka; g.fillRect(ux(a0), 0, ux(a1) - ux(a0), vy(1.475));
+    if (o.yakaKenar) { g.fillStyle = o.yakaKenar; g.fillRect(ux(a0), vy(1.475), ux(a1) - ux(a0), 4); } }
+  if (o.nakis) { g.strokeStyle = o.nakis; g.lineWidth = 5;
+    for (const s of [-1, 1]) { const cx = ux(s * .17), cy = vy(1.34); g.beginPath(); g.arc(cx, cy, 34, 0, Math.PI * 1.5); g.stroke(); g.beginPath(); g.arc(cx, cy, 18, Math.PI, Math.PI * 2.6); g.stroke();
+      g.beginPath(); g.moveTo(cx - 40, cy + 44); g.bezierCurveTo(cx - 10, cy + 30, cx + 10, cy + 62, cx + 42, cy + 46); g.stroke(); } }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping;
+  return t;
 }
 
-// kemik ekseni boyunca, o kemiğin noktalarına göre biçilen konik tüp (yen, paça)
-function kemikTupu(nok, sk, ad, sonrakiAd, o, kok) {
-  const b0 = sk.skeleton.getBoneByName(ad), b1 = sk.skeleton.getBoneByName(sonrakiAd);
-  const A = b0.getWorldPosition(V()), Bp = b1.getWorldPosition(V()), eks = Bp.clone().sub(A), L = eks.length(); eks.normalize();
-  const A2 = A.clone().addScaledVector(eks, -(o.geri ?? 0)), L2 = L + (o.geri ?? 0) + (o.ileri ?? 0);
-  const N = 10, rr = new Array(N + 1).fill(0);
-  for (const n of nok) {
-    if (n.kemik !== ad && !(o.dahil || []).includes(n.kemik)) continue;
-    const d = n.p.clone().sub(A2), t = d.dot(eks) / L2; if (t < -.05 || t > 1.05) continue;
-    const r = d.sub(eks.clone().multiplyScalar(d.dot(eks))).length(); const i = Math.round(Math.min(1, Math.max(0, t)) * N);
-    rr[i] = Math.max(rr[i], r);
+function kumasKabugu(govde, nok, o) {
+  const geo = govde.geometry, pos = geo.attributes.position, nrm = geo.attributes.normal, idx = geo.index.array;
+  const sk = govde.skeleton, kp = n => sk.getBoneByName(n).getWorldPosition(V());
+  const seg = {};
+  for (const s of ['l', 'r']) { seg['upperarm_' + s] = [kp('upperarm_' + s), kp('lowerarm_' + s)]; seg['lowerarm_' + s] = [kp('lowerarm_' + s), kp('hand_' + s)];
+    seg['thigh_' + s] = [kp('thigh_' + s), kp('calf_' + s)]; seg['calf_' + s] = [kp('calf_' + s), kp('foot_' + s)]; }
+  const NM = new THREE.Matrix3().getNormalMatrix(govde.matrixWorld), ters = govde.matrixWorld.clone().invert(), tersN = new THREE.Matrix3().getNormalMatrix(ters);
+  // konuma göre yumuşatılmış normaller (UV dikişlerinde çatlak olmasın)
+  const anahtar = p => `${Math.round(p.x * 3000)},${Math.round(p.y * 3000)},${Math.round(p.z * 3000)}`, nTop = new Map(), nV = [];
+  for (let i = 0; i < pos.count; i++) { const n = V().fromBufferAttribute(nrm, i).applyMatrix3(NM).normalize(); nV.push(n);
+    const k = anahtar(nok[i].p); nTop.set(k, (nTop.get(k) || V()).add(n)); }
+  const nYum = nok.map(n => nTop.get(anahtar(n.p)).clone().normalize());
+  // bölgeler: 1 gövde, 2 kol, 3 bacak (pantolon)
+  const bolge = new Uint8Array(pos.count), tt = new Float32Array(pos.count), ab = V();
+  nok.forEach((n, i) => {
+    const k = n.kemik;
+    if (/^(pelvis|spine_0[123]|clavicle_[lr])$/.test(k)) bolge[i] = 1;
+    else if (k === 'neck_01' && n.p.y < o.yakaY + .005 && Math.hypot(n.p.x, n.p.z + .02) > .055) bolge[i] = 1;
+    else if (seg[k]) {
+      const [a, b] = seg[k]; ab.copy(b).sub(a); let t = Math.max(0, Math.min(1, n.p.clone().sub(a).dot(ab) / ab.lengthSq()));
+      if (k.startsWith('upperarm')) { tt[i] = t * .5; bolge[i] = 2; }
+      else if (k.startsWith('lowerarm')) { tt[i] = .5 + t * .5; if (t < .96) bolge[i] = 2; }
+      else if (o.pantolon) { if (k.startsWith('thigh')) { tt[i] = t * .5; bolge[i] = n.p.y > .9 && !o.pantolon ? 1 : 3; } else { tt[i] = .5 + t * .5; if (t < .9) bolge[i] = 3; } }
+      else if (k.startsWith('thigh') && n.p.y > .92) bolge[i] = 1;
+    }
+  });
+  // kabuk noktası
+  const kabukP = i => {
+    const n = nYum[i], p = nok[i].p, b = bolge[i], t = tt[i];
+    let off = o.kalin;
+    if (b === 2) off = o.kolKalin + o.yenGen * Math.pow(Math.max(0, (t - .45) / .55), 1.6);
+    if (b === 3) off = .016 + o.pacaBol * Math.sin(Math.PI * Math.min(1, t * 1.05));
+    if (b === 1 && p.y < o.bel + .05) off += .006;
+    return p.clone().addScaledVector(n, off);
+  };
+  const uvOf = i => {
+    const p = nok[i].p, b = bolge[i];
+    if (b === 2) return [.012, 1 - tt[i] * .999];
+    const a = Math.atan2(p.x, p.z + .02) / (Math.PI * 2);
+    return [.04 + .96 * (.5 + a), (p.y - .8) / .8];
+  };
+  const kumas = { P: [], N: [], UV: [], SI: [], SW: [] }, pant = { P: [], N: [], UV: [], SI: [], SW: [] };
+  const kalan = [], si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  for (let f = 0; f < idx.length; f += 3) {
+    const a = idx[f], b = idx[f + 1], c = idx[f + 2];
+    if (!(bolge[a] && bolge[b] && bolge[c])) { kalan.push(a, b, c); continue; }
+    const hedef = (bolge[a] === 3 || bolge[b] === 3 || bolge[c] === 3) && !(bolge[a] === 1 || bolge[b] === 1 || bolge[c] === 1) ? pant : kumas;
+    const uvs = [a, b, c].map(uvOf);
+    const us = uvs.map(u => u[0]); if (Math.max(...us) - Math.min(...us) > .5) uvs.forEach(u => { if (u[0] < .5) u[0] += .96; });
+    [a, b, c].forEach((i, j) => {
+      const p = kabukP(i).applyMatrix4(ters), n = nYum[i].clone().applyMatrix3(tersN).normalize();
+      hedef.P.push(p.x, p.y, p.z); hedef.N.push(n.x, n.y, n.z); hedef.UV.push(uvs[j][0], uvs[j][1]);
+      for (let k = 0; k < 4; k++) { hedef.SI.push(si.getComponent(i, k)); hedef.SW.push(sw.getComponent(i, k)); }
+    });
   }
-  for (let i = 0; i <= N; i++) if (!rr[i]) rr[i] = rr[i - 1] || rr[i + 1] || .05;
-  const profil = rr.map((r, i) => { const t = i / N; return Math.max(r + (o.pay ?? .015), lerp(o.r0 ?? 0, o.r1 ?? 0, t)); });
-  const geo = new THREE.CylinderGeometry(1, 1, 1, 18, N, true);
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i), t = .5 - y, k = Math.round(t * N); p.setXYZ(i, p.getX(i) * profil[k], -t * L2, p.getZ(i) * profil[k]); }
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, toon(o.renk, { side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true;
-  // y ekseni → kemik ekseni (aşağı -y)
-  m.quaternion.setFromUnitVectors(V(0, -1, 0), eks); m.position.copy(A2);
-  kok.add(m); m.updateMatrixWorld(true); b0.attach(m);
-  if (o.bant) { const t = new THREE.Mesh(new THREE.TorusGeometry(profil[N], .01, 6, 22), toon(o.bant)); t.rotation.x = Math.PI / 2; t.position.y = -L2; m.add(t); }
-  return m;
+  geo.setIndex(kalan);
+  const yap = (d, mat) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(d.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.N, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(d.UV, 2));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(d.SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(d.SW, 4));
+    const m = new THREE.SkinnedMesh(g, mat); m.bind(govde.skeleton, govde.bindMatrix);
+    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; govde.parent.add(m); return m;
+  };
+  yap(kumas, toon('#ffffff', { map: kumasDokusu(o) }));
+  if (pant.P.length) yap(pant, toon(o.pantolon));
+}
+
+// kalçadan dökülen etek (pelvis kemiğine bağlı), kuşak ve yaka bandı
+function etekVeKusak(nok, o, sk, kok) {
+  const kesit = (y, tol, f) => { let mx = 0, z0 = 1, z1 = -1; for (const n of nok) { if (Math.abs(n.p.y - y) > tol || !f(n)) continue; mx = Math.max(mx, Math.abs(n.p.x)); z0 = Math.min(z0, n.p.z); z1 = Math.max(z1, n.p.z); } return { rx: mx, rz: (z1 - z0) / 2, zc: (z0 + z1) / 2 }; };
+  const kalcaK = n => /^(pelvis|spine_01|thigh_[lr])$/.test(n.kemik);
+  const ust = kesit(o.bel, .03, kalcaK), N = 36, SEG = 80, y0 = o.bel + .03, y1 = o.etekAlt;
+  const P = [], UV = [], I = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, y = lerp(y0, y1, t);
+    const k = kesit(Math.max(y, .55), .03, n => kalcaK(n) || /^(calf)/.test(n.kemik));
+    const rx = Math.max(ust.rx + o.kalin + .02, k.rx + .03) + o.etekAcil * Math.pow(t, 1.3), rz = Math.max(ust.rz + o.kalin + .02, k.rz + .03) + o.etekAcil * .8 * Math.pow(t, 1.3);
+    for (let j = 0; j <= SEG; j++) {
+      const a = Math.PI + j / SEG * Math.PI * 2, dal = 1 + (o.kivrim * Math.min(1, t * 2.5)) * (Math.sin(a * 11) * .6 + Math.sin(a * 6 + 2) * .4);
+      P.push(Math.sin(a) * rx * dal, y, ust.zc + Math.cos(a) * rz * dal); UV.push(j / SEG, 1 - t);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < SEG; j++) { const a = i * (SEG + 1) + j, b = a + SEG + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c = cv.getContext('2d');
+  c.fillStyle = o.giysi; c.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 60; i++) { const x = (i * 173) % 1024; c.strokeStyle = o.kivrimRenk; c.lineWidth = 2 + i % 3; c.beginPath(); c.moveTo(x, 40); c.lineTo(x + (i % 7 - 3) * 3, 512); c.stroke(); }
+  if (o.etekBant) { c.fillStyle = o.etekBant; c.fillRect(0, 512 - 44, 1024, 44); c.fillStyle = o.yakaKenar || 'rgba(0,0,0,.2)'; c.fillRect(0, 512 - 48, 1024, 5); }
+  // önde açılan yırtmaç çizgisi
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 4; c.beginPath(); c.moveTo(560, 0); c.lineTo(575, 512); c.stroke();
+  if (o.yaka) { c.fillStyle = o.yaka; c.fillRect(566, 0, 26, 512); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const etek = new THREE.Mesh(g, toon('#ffffff', { map: tex, side: THREE.DoubleSide })); etek.castShadow = etek.receiveShadow = true;
+  kok.add(etek); etek.updateMatrixWorld(true); sk.getBoneByName('pelvis').attach(etek);
+  // kuşak
+  const ku = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .11, 48, 1, true), toon(o.kusak, { side: THREE.DoubleSide }));
+  ku.scale.set(ust.rx + o.kalin + .03, 1, ust.rz + o.kalin + .03); ku.position.set(0, o.bel + .02, ust.zc); ku.castShadow = true;
+  kok.add(ku); ku.updateMatrixWorld(true); sk.getBoneByName('spine_01').attach(ku);
+  const dugum = new THREE.Mesh(new THREE.SphereGeometry(.03, 14, 10), toon(o.toka || o.kusak)); dugum.scale.set(1.3, 1, .6);
+  dugum.position.set(.05, o.bel + .02, ust.zc + ust.rz + o.kalin + .035); kok.add(dugum); dugum.updateMatrixWorld(true); sk.getBoneByName('spine_01').attach(dugum);
+  for (const s of [-1, 1]) { const uc = new THREE.Mesh(new THREE.BoxGeometry(.035, .2, .012), toon(o.kusak)); uc.position.set(.05 + s * .022, o.bel - .09, ust.zc + ust.rz + o.kalin + .035); uc.rotation.z = s * .12;
+    kok.add(uc); uc.updateMatrixWorld(true); sk.getBoneByName('pelvis').attach(uc); }
 }
 
 // ---------- biçim hedefleri ----------
@@ -138,21 +190,8 @@ function ceneMorph(sk, nok) { /* nok: dünya uzayında noktalar */
     const r = v.clone().sub(pivot).applyQuaternion(q).add(pivot).sub(v).multiplyScalar(w).applyMatrix3(geri);
     d.set([r.x, r.y, r.z], i * 3);
   }
-  // 2. hedef: kıyafet altındaki gövdeyi içe çek (kalıcı), deri kumaşın dışına taşmasın
-  const ince = new Float32Array(pos.count * 3), sk2 = sk.skeleton, kp = n => sk2.getBoneByName(n).getWorldPosition(V());
-  const segler = {};
-  for (const s of ['l', 'r']) { segler['upperarm_' + s] = [kp('upperarm_' + s), kp('lowerarm_' + s)]; segler['lowerarm_' + s] = [kp('lowerarm_' + s), kp('hand_' + s)];
-    segler['thigh_' + s] = [kp('thigh_' + s), kp('calf_' + s)]; segler['calf_' + s] = [kp('calf_' + s), kp('foot_' + s)]; segler['clavicle_' + s] = [kp('clavicle_' + s), kp('upperarm_' + s)]; }
-  const govdeK = /^(pelvis|spine_0[123])$/, yakin = V(), ab = V();
-  nok.forEach((n, i) => {
-    let r = null;
-    if (govdeK.test(n.kemik) && n.p.y < 1.5) r = V(-n.p.x * .3, 0, -(n.p.z + .02) * .3);
-    else if (segler[n.kemik]) { const [a, b] = segler[n.kemik]; ab.copy(b).sub(a); const t = Math.max(0, Math.min(1, n.p.clone().sub(a).dot(ab) / ab.lengthSq()));
-      yakin.copy(a).addScaledVector(ab, t); r = yakin.clone().sub(n.p).multiplyScalar(n.kemik.startsWith('clavicle') ? .3 : .45); }
-    if (r) { r.applyMatrix3(geri); ince.set([r.x, r.y, r.z], i * 3); }
-  });
-  geo.morphAttributes.position = [new THREE.Float32BufferAttribute(d, 3), new THREE.Float32BufferAttribute(ince, 3)]; geo.morphTargetsRelative = true;
-  sk.updateMorphTargets(); sk.morphTargetInfluences[1] = 1;
+  geo.morphAttributes.position = [new THREE.Float32BufferAttribute(d, 3)]; geo.morphTargetsRelative = true;
+  sk.updateMorphTargets();
   return dudakZ;
 }
 function kasMorph(m) {
@@ -193,30 +232,22 @@ export async function karakterYukle(o) {
   const P = { root: new THREE.Group(), sk: govde };
   P.root.add(sahne);
 
-  // kıyafet
-  const g = govdeKiyafeti(nok, o.govde); sahne.add(g.mesh);
-  const yenO = { renk: o.govde.giysi, pay: .02, bant: o.yenBant };
+  // kıyafet: yüz morfundan önce kabuk (gövde indeksini değiştirir), sonra etek/kuşak/yaka ve çizmeler
+  const k = { ...o.govde, pantolon: o.pantolon, pacaBol: o.pacaBol ?? .02, yenBant: o.yenBant };
+  kumasKabugu(govde, nok, k);
+  etekVeKusak(nok, k, govde.skeleton, sahne);
   for (const s of ['l', 'r']) {
-    kemikTupu(nok, govde, 'upperarm_' + s, 'lowerarm_' + s, { ...yenO, pay: .01, geri: .05, ileri: .01, r1: .07 }, sahne);
-    kemikTupu(nok, govde, 'lowerarm_' + s, 'hand_' + s, { ...yenO, r0: .07, r1: o.genisYen, ileri: -.015 }, sahne);
-    if (o.pantolon) {
-      kemikTupu(nok, govde, 'thigh_' + s, 'calf_' + s, { renk: o.pantolon, pay: .028, r1: .09, geri: .02 }, sahne);
-      kemikTupu(nok, govde, 'calf_' + s, 'foot_' + s, { renk: o.pantolon, pay: .03, r0: .09, r1: .1, ileri: -.12 }, sahne);
-    }
-    // çizme
     const ay = govde.skeleton.getBoneByName('foot_' + s), top = govde.skeleton.getBoneByName('ball_' + s);
     const a = ay.getWorldPosition(V()), b = top.getWorldPosition(V());
-    const c = new THREE.Mesh(new THREE.CapsuleGeometry(.055, .16, 4, 12), toon(o.cizme)); c.castShadow = true;
-    c.position.set(a.x, .055, (a.z + b.z) / 2 + .01); c.rotation.x = Math.PI / 2; c.scale.set(1.05, 1, .85);
+    const c = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .17, 4, 14), toon(o.cizme)); c.castShadow = true;
+    c.position.set(a.x, .05, (a.z + b.z) / 2 + .015); c.rotation.x = Math.PI / 2; c.scale.set(1.08, 1, .9);
     sahne.add(c); c.updateMatrixWorld(true); ay.attach(c);
-    const kon = new THREE.Mesh(new THREE.CylinderGeometry(.068, .06, .2, 14), toon(o.cizme)); kon.position.set(a.x, .15, a.z - .005); kon.castShadow = true;
+    const kon = new THREE.Mesh(new THREE.CylinderGeometry(.064, .056, .22, 16), toon(o.cizme)); kon.position.set(a.x, .14, a.z - .01); kon.castShadow = true;
     sahne.add(kon); kon.updateMatrixWorld(true); govde.skeleton.getBoneByName('calf_' + s).attach(kon);
   }
-  if (o.toka) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .02, 18), toon(o.toka)); t.rotation.x = Math.PI / 2;
-    t.position.set(0, g.bel, .16); sahne.add(t); }
 
   // yüz
-  const dudakZ = ceneMorph(govde, nok, o.ince !== false); kasMorph(kaslar);
+  const dudakZ = ceneMorph(govde, nok); kasMorph(kaslar);
   const agiz = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#2a0b0c', polygonOffset: true, polygonOffsetFactor: -4 }));
   const agizG = new THREE.Group(); agizG.position.set(0, 1.6085, dudakZ + .0015); agizG.add(agiz);
   sahne.add(agizG); agizG.updateMatrixWorld(true); govde.skeleton.getBoneByName('Head').attach(agizG);
@@ -264,15 +295,17 @@ export async function kaanYukle() {
   return karakterYukle({
     tenDoku: 'T_Superhero_Male_Ligh.png', tenTon: '#ffffff', kasRenk: '#1a1412',
     saclar: [['Hair_Long', '#2a2326']],
-    govde: { alt: .86, bel: 1.0, etekR: .19, giysi: '#eceef0', yaka: '#1f5f6e', icGiysi: '#f4e9dc', kusak: '#3e2a22', kivrimRenk: 'rgba(150,160,175,.5)', kivrim: .03 },
-    yenBant: '#1f5f6e', genisYen: .075, pantolon: '#3f4350', cizme: '#1b1b20',
+    govde: { yakaY: 1.5, bel: 1.0, etekAlt: .74, etekAcil: .05, kalin: .012, kolKalin: .014, yenGen: .045,
+      giysi: '#eef0f2', yaka: '#1f5f6e', yakaKenar: '#e2c26a', icGiysi: '#f4e9dc', kusak: '#3e2a22', kivrimRenk: 'rgba(140,150,168,.35)', kivrim: .035 },
+    yenBant: '#1f5f6e', pantolon: '#3f4350', pacaBol: .045, cizme: '#1b1b20',
   });
 }
 export async function ustaYukle() {
   return karakterYukle({
     tenDoku: 'T_Superhero_Male_Dark.png', tenTon: '#ffe6d6', kasRenk: '#d8d8de',
     saclar: [['Hair_Buns', '#b9b9c2'], ['Hair_Beard', '#e2e2e8']],
-    govde: { alt: .03, bel: 1.02, etekR: .36, giysi: '#1c1922', yaka: '#8a1822', icGiysi: '#c9a13b', kusak: '#d1a33a', nakis: '#c9a13b', kivrimRenk: 'rgba(80,70,95,.7)', kivrim: .05, etekBant: '#8a1822' },
-    yenBant: '#c9a13b', genisYen: .1, cizme: '#111114', toka: '#1d8a70',
+    govde: { yakaY: 1.5, bel: 1.02, etekAlt: .03, etekAcil: .2, kalin: .02, kolKalin: .02, yenGen: .09,
+      giysi: '#1c1922', yaka: '#8a1822', yakaKenar: '#c9a13b', icGiysi: '#c9a13b', kusak: '#d1a33a', nakis: '#c9a13b', kivrimRenk: 'rgba(90,80,110,.55)', kivrim: .045, etekBant: '#8a1822', toka: '#1d8a70' },
+    yenBant: '#c9a13b', cizme: '#111114',
   });
 }
